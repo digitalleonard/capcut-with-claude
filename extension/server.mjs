@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// Lets the Claude desktop app use CapCut with Claude from an ordinary chat. No dependencies.
+import {spawn} from 'child_process'; import fs from 'fs'; import os from 'os'; import path from 'path'; import readline from 'readline'; import {fileURLToPath} from 'url';
+const SKILL = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skill'), WORK = path.resolve((process.env.WORK_FOLDER || path.join(os.homedir(), 'CapCut with Claude')).replace(/^~(?=\/|$)/, os.homedir())), HOME = process.env.CAPCUT_CLAUDE_HOME || path.join(os.homedir(), '.capcut-with-claude'); fs.mkdirSync(WORK, {recursive: true});
+// Apps opened from the Dock don't see the shell's PATH, so look where nvm, volta, fnm and asdf keep Node
+const nodes = () => {const h = os.homedir(), o = [path.join(h, '.volta/bin'), path.join(h, '.asdf/shims'), path.join(h, '.local/bin')]; for (const [d, s] of [['.nvm/versions/node', 'bin'], ['.local/share/fnm/node-versions', 'installation/bin'], ['Library/Application Support/fnm/node-versions', 'installation/bin']]) try {for (const v of fs.readdirSync(path.join(h, d)).sort((a, b) => b.localeCompare(a, undefined, {numeric: true}))) o.push(path.join(h, d, v, s));} catch {} return o.filter((x) => fs.existsSync(x));};
+const WIN = process.platform === 'win32'; const env = {...process.env, PATH: [process.env.PATH, ...(WIN ? [] : ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', ...nodes()])].filter(Boolean).join(path.delimiter), PYTHONUTF8: '1'};
+const COMMANDS = ['doctor', 'setup', 'start', 'blank', 'voice', 'listen', 'tighten', 'suggest', 'plan', 'stills', 'capture', 'learn', 'profile', 'catalog', 'graphics', 'music', 'flow', 'projects', 'inspect', 'pull', 'check', 'preview', 'build', 'restore', 'open'];
+const TOPICS = {start: 'SKILL.md', edit_json: 'references/edit_json.md', storyboard: 'references/storyboard.md', directing: 'references/directing.md', flow: 'references/flow.md', export: 'references/export.md'};
+const TOOLS = [
+  {name: 'how_to', description: 'Read how to edit in CapCut with these tools. Call with topic "start" before anything else.', inputSchema: {type: 'object', properties: {topic: {type: 'string', enum: Object.keys(TOPICS)}}, required: ['topic']}, annotations: {title: 'Read the instructions', readOnlyHint: true}},
+  {name: 'run', description: 'Run one CapCut with Claude command, for example ["doctor"] or ["build", "my-video"]. Work folders are names inside the work folder. A long job returns a job number; read it with the job tool.', inputSchema: {type: 'object', properties: {args: {type: 'array', items: {type: 'string'}, description: `First item is one of: ${COMMANDS.join(', ')}`}}, required: ['args']}, annotations: {title: 'Run an editing command', readOnlyHint: false, destructiveHint: false}},
+  {name: 'job', description: 'See how a long command is getting on. Waits up to 45 seconds.', inputSchema: {type: 'object', properties: {id: {type: 'integer'}}, required: ['id']}, annotations: {title: 'Check a running job', readOnlyHint: true}},
+  {name: 'files', description: 'List what is in the work folder.', inputSchema: {type: 'object', properties: {path: {type: 'string'}}}, annotations: {title: 'List files', readOnlyHint: true}},
+  {name: 'read', description: 'Read a text file in the work folder, such as transcript.txt, edit.json or storyboard.json.', inputSchema: {type: 'object', properties: {path: {type: 'string'}}, required: ['path']}, annotations: {title: 'Read a file', readOnlyHint: true}},
+  {name: 'write', description: 'Write a text file in the work folder: edit.json, storyboard.json, words.json or a script. The version before is kept as <name>.previous.', inputSchema: {type: 'object', properties: {path: {type: 'string'}, content: {type: 'string'}}, required: ['path', 'content']}, annotations: {title: 'Write a file', readOnlyHint: false, destructiveHint: false}},
+  {name: 'look', description: 'Look at a picture: preview/sheet.jpg, stills, a downloaded image, or "flow" for the Flow window.', inputSchema: {type: 'object', properties: {path: {type: 'string'}}, required: ['path']}, annotations: {title: 'Look at a picture', readOnlyHint: true}},
+];
+const inside = (p) => {const q = path.resolve(WORK, p || '.'); let r = q; while (!fs.existsSync(r)) r = path.dirname(r); const real = fs.realpathSync(r), w = fs.realpathSync(WORK); if (q !== WORK && !q.startsWith(WORK + path.sep) || real !== w && !real.startsWith(w + path.sep)) throw new Error(`only files inside ${WORK} can be used here`); return q;};
+const jobs = []; const nap = (ms) => new Promise((r) => setTimeout(r, ms)); const text = (t) => ({content: [{type: 'text', text: t}]});
+const report = async (j, ms) => {const end = Date.now() + ms; while (j.code === null && Date.now() < end) await nap(200); const out = j.out.slice(-12000).trim(); return j.code === null ? text(`Still running after ${Math.round((Date.now() - j.at) / 1000)}s. Call job with id ${j.id}.\n${out.slice(-1500)}`) : {...text(out || 'Done.'), isError: j.code !== 0};};
+const call = {
+  how_to: ({topic}) => {const f = TOPICS[topic]; if (!f) throw new Error('unknown topic'); return text((topic === 'start' ? `You are using the desktop extension. Where the text says \`CAP check <folder>\`, call the run tool with ["check", "<folder>"]. Where it says to look at a picture, use the look tool. Where it names a file in references/, call how_to with that topic. The work folder is ${WORK}. Media the person gives you can be anywhere on the computer: ask for the full path.\n\n` : '') + fs.readFileSync(path.join(SKILL, f), 'utf8'));},
+  run: async ({args}) => {
+    if (!Array.isArray(args) || !args.every((x) => typeof x === 'string') || !COMMANDS.includes(args[0])) throw new Error(`the first word must be one of: ${COMMANDS.join(', ')}`);
+    const j = {id: jobs.length + 1, out: '', code: null, at: Date.now()}; jobs.push(j); const c = spawn(WIN ? 'python' : 'python3', [path.join(SKILL, 'scripts/capcut.py'), ...args], {cwd: WORK, env, stdio: ['ignore', 'pipe', 'pipe']});
+    for (const s of [c.stdout, c.stderr]) s.on('data', (d) => {j.out += d;}); c.on('error', (e) => {j.out += e.code === 'ENOENT' ? 'Python 3 is not installed. Get it from https://www.python.org/downloads/' : e.message; j.code = 1;}); c.on('exit', (k) => {setTimeout(() => {j.code ??= k ?? 1;}, 100);}); return report(j, 45000);
+  },
+  job: ({id}) => {const j = jobs[id - 1]; if (!j) throw new Error('no such job'); return report(j, 45000);},
+  files: ({path: p}) => {const d = inside(p); return text(fs.readdirSync(d, {withFileTypes: true}).filter((x) => !x.name.startsWith('.')).map((x) => x.isDirectory() ? x.name + '/' : `${x.name}  ${Math.ceil(fs.statSync(path.join(d, x.name)).size / 1024)} KB`).join('\n') || 'empty');},
+  read: ({path: p}) => {const f = inside(p); if (fs.statSync(f).size > 400000) throw new Error('that file is too large to read'); return text(fs.readFileSync(f, 'utf8'));},
+  write: ({path: p, content}) => {const f = inside(p); if (!/\.(json|txt|md|srt)$/i.test(f)) throw new Error('only .json, .txt, .md and .srt files can be written'); if (/\.json$/i.test(f)) JSON.parse(content); fs.mkdirSync(path.dirname(f), {recursive: true}); if (fs.existsSync(f)) fs.copyFileSync(f, f + '.previous'); fs.writeFileSync(f, content); return text(`Saved ${f}`);},
+  look: ({path: p}) => {const f = p === 'flow' ? path.join(HOME, 'flow/look.jpg') : inside(p); const m = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}[path.extname(f).toLowerCase()]; if (!m) throw new Error('not a picture'); if (fs.statSync(f).size > 4e6) throw new Error('that picture is too large to show'); return {content: [{type: 'image', data: fs.readFileSync(f).toString('base64'), mimeType: m}]};},
+};
+const send = (m) => process.stdout.write(JSON.stringify({jsonrpc: '2.0', ...m}) + '\n');
+readline.createInterface({input: process.stdin}).on('line', async (l) => {
+  let m; try {m = JSON.parse(l);} catch {return;} const {id, method, params} = m; if (id === undefined) return;
+  try {
+    if (method === 'initialize') send({id, result: {protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: {tools: {}}, serverInfo: {name: 'capcut-with-claude', version: '1.0.0'}, instructions: 'Edits videos in CapCut desktop on this computer. Call how_to with topic "start" first.'}});
+    else if (method === 'ping') send({id, result: {}}); else if (method === 'tools/list') send({id, result: {tools: TOOLS}});
+    else if (method === 'tools/call') {let r; try {if (!Object.hasOwn(call, params.name)) throw new Error('unknown tool'); r = await call[params.name](params.arguments || {});} catch (e) {r = {...text(e.message), isError: true};} send({id, result: r});}
+    else send({id, error: {code: -32601, message: 'not supported'}});
+  } catch (e) {send({id, error: {code: -32603, message: e.message}});}
+});

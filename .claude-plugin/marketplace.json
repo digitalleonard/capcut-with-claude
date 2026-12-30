@@ -1,0 +1,6 @@
+{
+  "name": "capcut-with-claude",
+  "owner": {"name": "Creator Frame"},
+  "description": "Claude edits your videos inside CapCut desktop.",
+  "plugins": [{"name": "capcut-with-claude", "source": "./", "description": "Turns voiceovers, talking heads, pictures and clips into a CapCut project you can keep editing."}]
+}

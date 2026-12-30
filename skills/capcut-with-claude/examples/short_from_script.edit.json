@@ -1,0 +1,61 @@
+{
+ "name": "The Moon computer",
+ "format": "9:16",
+ "clips": [],
+ "text": [
+  {
+   "text": "2,000,000×",
+   "cue": "2 million",
+   "until": 15.35,
+   "y": 36,
+   "size": 150,
+   "font": "black",
+   "color": "#FFB020",
+   "in": "pop",
+   "out": "zoom",
+   "keys": [
+    {
+     "cue": "times more",
+     "scale": 1.18,
+     "glide": 0.4
+    }
+   ]
+  },
+  {
+   "text": "more memory",
+   "cue": "times more",
+   "until": 15.35,
+   "y": 47,
+   "size": 72,
+   "in": "rise",
+   "out": "fade"
+  }
+ ],
+ "captions": {
+  "style": "big",
+  "accent": "#FFB020",
+  "y": 76
+ },
+ "audio": [
+  {
+   "src": "public/voice.wav",
+   "kind": "voice",
+   "at": 0
+  },
+  {
+   "src": "music.wav",
+   "kind": "music",
+   "at": 0,
+   "volume": 0.3
+  },
+  {
+   "src": "impact",
+   "cue": "2 million",
+   "volume": 0.4
+  }
+ ],
+ "accent": "#FFB020",
+ "include": [
+  "graphics.json"
+ ]
+}

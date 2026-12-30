@@ -1,0 +1,19 @@
+{
+  "manifest_version": "0.3",
+  "name": "capcut-with-claude",
+  "display_name": "CapCut with Claude",
+  "version": "1.0.0",
+  "description": "Claude edits your videos inside CapCut desktop.",
+  "long_description": "Give Claude a voiceover, a script, pictures, clips or a talking-head video. It builds a CapCut project with animated pictures, titles, captions, motion graphics and sound, each on its own track, so you can keep editing in CapCut. Everything runs on your computer.",
+  "author": {"name": "Creator Frame"},
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": ["capcut", "video", "captions", "motion graphics", "voiceover"],
+  "server": {"type": "node", "entry_point": "server.mjs", "mcp_config": {"command": "node", "args": ["${__dirname}/server.mjs"], "env": {"WORK_FOLDER": "${user_config.work_folder}"}}},
+  "tools": [
+    {"name": "how_to", "description": "Read the instructions"}, {"name": "run", "description": "Run an editing command"}, {"name": "job", "description": "Check a running job"},
+    {"name": "files", "description": "List files in the work folder"}, {"name": "read", "description": "Read a text file"}, {"name": "write", "description": "Write a text file"}, {"name": "look", "description": "Look at a picture"}
+  ],
+  "user_config": {"work_folder": {"type": "directory", "title": "Work folder", "description": "Where Claude keeps the plans, voices and graphics for your videos", "default": "${HOME}/CapCut with Claude", "required": false}},
+  "compatibility": {"platforms": ["darwin", "win32"], "runtimes": {"node": ">=18"}}
+}

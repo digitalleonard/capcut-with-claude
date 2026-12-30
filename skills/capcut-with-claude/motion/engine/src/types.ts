@@ -1,0 +1,10 @@
+import type {Spot} from './Speaker';
+export type El = {type: string; at: number; out?: number; x?: number; y?: number; w?: number; h?: number;
+  enter?: string; float?: boolean; rotate?: number; behind?: boolean; [k: string]: any};
+export type SceneT = {id: string; start: number; end: number; look?: string; tint?: string; accent?: string; invert?: boolean;
+  camera?: string; transition?: string; zoom?: [number, number]; captions?: boolean;
+  spots?: (Spot & {at: number})[]; spotFrom?: Spot; zoomFrom?: number; punch?: {at: number; z: number}[];
+  backdrop?: string; matteSrc?: string; elements: El[]};
+export type Board = {format: string; overlay?: boolean; fps: number; duration: number; look: string; accent?: string; voice?: string;
+  video?: {src: string; faceX?: number; faceY?: number; faceH?: number; w?: number; h?: number; track?: number[][]}; music?: {src: string; volume?: number}; captions?: boolean | string;
+  watermark?: string; scenes: SceneT[]; sfx: {name: string; at: number; volume?: number}[]; words: {w: string; s: number; e: number}[]};

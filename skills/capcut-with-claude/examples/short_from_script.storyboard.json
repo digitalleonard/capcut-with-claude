@@ -1,0 +1,225 @@
+{
+ "style": "dark-hook",
+ "look": "redblack",
+ "accent": "#FFB020",
+ "captions": true,
+ "scenes": [
+  {
+   "id": "s01",
+   "says": "Your phone has more computing power than the computer that landed people on the moon.",
+   "backdrop": "gridlit",
+   "camera": "push",
+   "elements": [
+    {
+     "type": "obj3d",
+     "name": "chip",
+     "symbol": "",
+     "x": 50,
+     "y": 40,
+     "w": 760,
+     "at": 0
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "your *phone*"
+     ],
+     "x": 50,
+     "y": 14,
+     "size": 1.35,
+     "cue": "Your phone"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "from": "The Apollo Guidance Computer",
+   "transition": "whip",
+   "camera": "pull",
+   "elements": [
+    {
+     "type": "chip",
+     "text": "Apollo Guidance Computer",
+     "x": 50,
+     "y": 12,
+     "size": 1.15,
+     "at": 0
+    },
+    {
+     "type": "icon",
+     "name": "memory-stick",
+     "x": 50,
+     "y": 30,
+     "w": 380,
+     "at": 0.3
+    },
+    {
+     "type": "counter",
+     "to": 4,
+     "suffix": " KB",
+     "label": "of memory you could write to",
+     "x": 50,
+     "y": 54,
+     "size": 1.3,
+     "cue": "4 kilobytes"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "from": "A normal phone today",
+   "transition": "zoom",
+   "camera": "push",
+   "elements": [
+    {
+     "type": "icon",
+     "name": "smartphone",
+     "x": 50,
+     "y": 28,
+     "w": 380,
+     "at": 0
+    },
+    {
+     "type": "counter",
+     "to": 8,
+     "suffix": " GB",
+     "label": "in a normal phone",
+     "x": 50,
+     "y": 54,
+     "size": 1.4,
+     "cue": "8 gigabytes"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "from": "That is about 2 million",
+   "transition": "flash",
+   "backdrop": "burst",
+   "camera": "push",
+   "elements": [
+    {
+     "type": "orbit",
+     "x": 50,
+     "y": 38,
+     "w": 900,
+     "at": 0
+    }
+   ],
+   "tint": "slate"
+  },
+  {
+   "id": "s05",
+   "from": "It weighed 70 pounds",
+   "transition": "whipup",
+   "camera": "none",
+   "elements": [
+    {
+     "type": "chip",
+     "text": "Apollo computer",
+     "x": 50,
+     "y": 13,
+     "size": 1.1,
+     "at": 0
+    },
+    {
+     "type": "counter",
+     "to": 70,
+     "suffix": " lb",
+     "x": 50,
+     "y": 23,
+     "size": 1.5,
+     "cue": "70 pounds"
+    },
+    {
+     "type": "chip",
+     "text": "Your phone",
+     "x": 50,
+     "y": 43,
+     "size": 1.1,
+     "cue": "Your phone"
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "*under ½ lb*"
+     ],
+     "x": 50,
+     "y": 53,
+     "size": 1.2,
+     "cue": "less than half"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "from": "And yet three things",
+   "transition": "ribbon",
+   "camera": "left",
+   "elements": [
+    {
+     "type": "headline",
+     "lines": [
+      "*three* things"
+     ],
+     "x": 50,
+     "y": 15,
+     "size": 1.2,
+     "cue": "three things"
+    },
+    {
+     "type": "checklist",
+     "card": true,
+     "x": 50,
+     "y": 42,
+     "size": 1.08,
+     "items": [
+      {
+       "text": "Simple code",
+       "icon": "code",
+       "cue": "Simple code"
+      },
+      {
+       "text": "Endless testing",
+       "icon": "repeat",
+       "cue": "endless testing"
+      },
+      {
+       "text": "People who knew every line",
+       "icon": "users",
+       "cue": "people who knew"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "from": "So the next time",
+   "transition": "circle",
+   "camera": "pull",
+   "elements": [
+    {
+     "type": "obj3d",
+     "name": "rocket",
+     "x": 50,
+     "y": 42,
+     "w": 800,
+     "at": 0,
+     "spin": "full"
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "*small* got us",
+      "to the Moon"
+     ],
+     "x": 50,
+     "y": 15,
+     "size": 1.25,
+     "cue": "Small got us"
+    }
+   ]
+  }
+ ]
+}

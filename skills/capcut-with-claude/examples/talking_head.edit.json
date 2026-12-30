@@ -1,0 +1,36 @@
+{
+ "name": "Talking head",
+ "format": "16:9",
+ "clips": [
+  {
+   "src": "public/speaker.mp4",
+   "at": 0,
+   "volume": 1,
+   "punch": [
+    {
+     "cue": "matters most",
+     "z": 1.12,
+     "for": 1.0
+    }
+   ]
+  }
+ ],
+ "text": [],
+ "captions": {
+  "style": "highlight",
+  "y": 92,
+  "size": 50
+ },
+ "audio": [
+  {
+   "src": "music.wav",
+   "kind": "music",
+   "at": 0,
+   "volume": 0.3
+  }
+ ],
+ "accent": "#FFD400",
+ "include": [
+  "graphics.json"
+ ]
+}

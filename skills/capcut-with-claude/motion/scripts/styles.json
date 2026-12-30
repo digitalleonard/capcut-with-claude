@@ -1,0 +1,286 @@
+[
+ {
+  "id": "presenter",
+  "name": "Presenter mix",
+  "media": [
+   "headshot"
+  ],
+  "engine": "storyboard",
+  "look": "clean",
+  "rest": [
+   "redblack",
+   "editorial"
+  ],
+  "music": "upbeat",
+  "words": [
+   "i",
+   "my",
+   "me",
+   "you",
+   "today",
+   "honestly",
+   "mistake",
+   "story"
+  ],
+  "see": "Your face opens and closes the video. In between it slides left or right, turns into a circle, hexagon or corner bubble, and the graphics explain beside it."
+ },
+ {
+  "id": "bright-tutorial",
+  "name": "Bright tutorial",
+  "media": [
+   "headshot",
+   "voiceover"
+  ],
+  "engine": "storyboard",
+  "look": "soft",
+  "rest": [
+   "soft"
+  ],
+  "music": "calm",
+  "words": [
+   "step",
+   "click",
+   "install",
+   "open",
+   "how",
+   "download",
+   "settings",
+   "setup",
+   "app",
+   "tool",
+   "tutorial"
+  ],
+  "see": "One light gray grid from start to finish, a new accent color per section, real pages with a moving cursor, step cards."
+ },
+ {
+  "id": "stick-story",
+  "name": "Stick figure story",
+  "media": [
+   "voiceover",
+   "headshot"
+  ],
+  "engine": "storyboard",
+  "look": "whiteboard",
+  "rest": [
+   "whiteboard",
+   "mint"
+  ],
+  "music": "upbeat",
+  "words": [
+   "imagine",
+   "he",
+   "she",
+   "man",
+   "woman",
+   "story",
+   "once",
+   "friend",
+   "people",
+   "why",
+   "one",
+   "day"
+  ],
+  "see": "A drawn stick figure walks, thinks, points and talks on white paper, with handwritten words and simple props."
+ },
+ {
+  "id": "life-levels",
+  "name": "Cartoon life story",
+  "media": [
+   "voiceover"
+  ],
+  "engine": "storyboard",
+  "look": "cinema",
+  "rest": [
+   "cinema"
+  ],
+  "music": "calm",
+  "words": [
+   "you",
+   "your",
+   "chapter",
+   "level",
+   "rank",
+   "pov",
+   "boss",
+   "job",
+   "night",
+   "life",
+   "salary",
+   "promoted",
+   "hour"
+  ],
+  "see": "A round-headed cartoon character lives the story in drawn rooms, streets and offices. A small chapter tag inside the scene, warm lamps at night, wide shots, close-ups and close looks at objects."
+ },
+ {
+  "id": "dark-hook",
+  "name": "Dark and urgent",
+  "media": [
+   "headshot",
+   "voiceover"
+  ],
+  "engine": "storyboard",
+  "look": "redblack",
+  "rest": [
+   "cinema",
+   "clean"
+  ],
+  "music": "tense",
+  "words": [
+   "never",
+   "stop",
+   "wrong",
+   "danger",
+   "warning",
+   "mistake",
+   "lose",
+   "risk",
+   "truth",
+   "secret",
+   "scam"
+  ],
+  "see": "Black background, red words that land hard, 3D objects, fast hidden cuts."
+ },
+ {
+  "id": "neon-tech",
+  "name": "Neon tech",
+  "media": [
+   "headshot",
+   "voiceover"
+  ],
+  "engine": "storyboard",
+  "look": "neon",
+  "rest": [
+   "cinema",
+   "neon"
+  ],
+  "music": "upbeat",
+  "words": [
+   "ai",
+   "code",
+   "bot",
+   "agent",
+   "model",
+   "software",
+   "automation",
+   "data",
+   "computer",
+   "claude",
+   "chatgpt"
+  ],
+  "see": "Deep violet with glowing type, chips and robots, chat boxes and terminals typing on their own."
+ },
+ {
+  "id": "paper-collage",
+  "name": "Paper collage",
+  "media": [
+   "voiceover",
+   "headshot"
+  ],
+  "engine": "storyboard",
+  "look": "collage",
+  "rest": [
+   "collage",
+   "whiteboard"
+  ],
+  "music": "calm",
+  "words": [
+   "history",
+   "years",
+   "century",
+   "war",
+   "king",
+   "born",
+   "company",
+   "founded",
+   "invented",
+   "famous"
+  ],
+  "see": "Torn paper, tape, handwriting and cut-out photos."
+ },
+ {
+  "id": "world-atlas",
+  "name": "Map documentary",
+  "media": [
+   "voiceover",
+   "headshot"
+  ],
+  "engine": "storyboard",
+  "look": "atlas",
+  "rest": [
+   "atlas",
+   "cinema"
+  ],
+  "music": "calm",
+  "words": [
+   "country",
+   "countries",
+   "world",
+   "city",
+   "africa",
+   "europe",
+   "asia",
+   "america",
+   "trade",
+   "border",
+   "ocean",
+   "travel"
+  ],
+  "see": "Maps that zoom to each place named, pins, routes and big numbers."
+ },
+ {
+  "id": "gold-cinema",
+  "name": "Gold cinema",
+  "media": [
+   "headshot",
+   "voiceover"
+  ],
+  "engine": "storyboard",
+  "look": "cinema",
+  "rest": [
+   "cinema",
+   "editorial"
+  ],
+  "music": "tense",
+  "words": [
+   "money",
+   "rich",
+   "wealth",
+   "success",
+   "business",
+   "dollars",
+   "million",
+   "win",
+   "dream",
+   "brand"
+  ],
+  "see": "Dark film light, gold 3D objects, slow camera, elegant type."
+ },
+ {
+  "id": "magazine",
+  "name": "Magazine",
+  "media": [
+   "headshot",
+   "voiceover"
+  ],
+  "engine": "storyboard",
+  "look": "editorial",
+  "rest": [
+   "editorial",
+   "mint"
+  ],
+  "music": "calm",
+  "words": [
+   "think",
+   "design",
+   "learn",
+   "habit",
+   "life",
+   "health",
+   "mind",
+   "better",
+   "reason",
+   "tips"
+  ],
+  "see": "White page, big italic serif words, lists and one strong color."
+ }
+]

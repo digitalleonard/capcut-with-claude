@@ -1,0 +1,73 @@
+{
+ "name": "Picture explainer",
+ "format": "9:16",
+ "accent": "#FFD400",
+ "clips": [
+  {
+   "src": "pictures/01_city.png",
+   "at": 0,
+   "move": "push"
+  },
+  {
+   "src": "pictures/02_roof.png",
+   "cue": "dark roofs",
+   "move": "pan-left",
+   "transition": "slide-left"
+  },
+  {
+   "src": "pictures/03_tree.png",
+   "cue": "a tree",
+   "move": "tilt",
+   "transition": "dissolve"
+  },
+  {
+   "src": "pictures/sun.png",
+   "layer": 1,
+   "cue": "the sun",
+   "for": 2.5,
+   "w": 34,
+   "x": 74,
+   "y": 20,
+   "in": "spin",
+   "out": "fade",
+   "move": "float"
+  },
+  {
+   "src": "clips/street.mp4",
+   "cue": "at night",
+   "from": 3,
+   "move": "push",
+   "transition": "whip"
+  }
+ ],
+ "text": [
+  {
+   "text": "*5 degrees*\nwarmer",
+   "cue": "five degrees",
+   "for": 2,
+   "y": 26,
+   "size": 130,
+   "font": "black",
+   "in": "pop",
+   "out": "fade"
+  }
+ ],
+ "captions": {
+  "style": "highlight"
+ },
+ "audio": [
+  {
+   "src": "public/voice.wav",
+   "kind": "voice"
+  },
+  {
+   "src": "music.wav",
+   "kind": "music",
+   "volume": 0.3
+  },
+  {
+   "src": "pop",
+   "cue": "five degrees"
+  }
+ ]
+}

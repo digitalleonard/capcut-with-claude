@@ -1,0 +1,358 @@
+{
+ "style": "presenter",
+ "look": "clean",
+ "captions": true,
+ "scenes": [
+  {
+   "id": "s01",
+   "kind": "hook",
+   "says": "This is a plain video of me talking.",
+   "look": "redblack",
+   "speaker": "full",
+   "zoom": [
+    1.12,
+    1.02
+   ],
+   "camera": "push",
+   "elements": [
+    {
+     "type": "headline",
+     "x": 50,
+     "y": 77,
+     "lines": [
+      "video of me *talking*"
+     ],
+     "size": 0.94,
+     "cue": "video",
+     "motion": "letters"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "kind": "plain",
+   "says": "Watch what happens when I hand it to the skill.",
+   "from": "Watch what happens when I",
+   "speaker": "right hexagon 1.1",
+   "camera": "push",
+   "elements": [
+    {
+     "type": "orbit",
+     "x": 28,
+     "y": 48,
+     "w": 760,
+     "at": 0
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "watch what",
+      "*happens*"
+     ],
+     "x": 28,
+     "y": 46,
+     "size": 1.25,
+     "cue": "Watch"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "kind": "step",
+   "says": "Step 1, it listens to every word.",
+   "from": "Step 1, it listens to",
+   "speaker": "left arch",
+   "camera": "pull",
+   "elements": [
+    {
+     "type": "chip",
+     "text": "Step 1",
+     "x": 72,
+     "y": 17,
+     "size": 1.2,
+     "at": 0
+    },
+    {
+     "type": "icon",
+     "name": "audio-lines",
+     "x": 72,
+     "y": 47,
+     "w": 340,
+     "at": 0.1
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "listens to *every word*"
+     ],
+     "x": 72,
+     "y": 74,
+     "size": 0.8,
+     "cue": "listens"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "kind": "step",
+   "says": "Step 2, it plans a picture for each line.",
+   "from": "Step 2, it plans a",
+   "look": "editorial",
+   "speaker": "right arch",
+   "transition": "circle",
+   "camera": "drift",
+   "elements": [
+    {
+     "type": "chip",
+     "text": "Step 2",
+     "x": 28,
+     "y": 17,
+     "size": 1.2,
+     "at": 0
+    },
+    {
+     "type": "flow",
+     "x": 28,
+     "y": 50,
+     "nodeW": 340,
+     "gap": 90,
+     "at": 0.1,
+     "nodes": [
+      {
+       "label": "your line",
+       "icon": "message-circle",
+       "at": 0.2
+      },
+      {
+       "label": "a picture",
+       "icon": "image",
+       "cue": "picture"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "kind": "number",
+   "says": "If I say a number, like 71% of the earth is water, you see the number.",
+   "from": "If I say a number,",
+   "speaker": "left circle",
+   "camera": "pull",
+   "elements": [
+    {
+     "type": "icon",
+     "name": "globe",
+     "x": 72,
+     "y": 66,
+     "w": 330,
+     "at": 0
+    },
+    {
+     "type": "counter",
+     "to": 71,
+     "suffix": "%",
+     "label": "of the Earth is water",
+     "x": 72,
+     "y": 30,
+     "size": 1.4,
+     "cue": "71%"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "kind": "place",
+   "says": "If I say Brazil, Japan, or Kenya, the map opens.",
+   "from": "If I say Brazil, Japan,",
+   "speaker": "pip-bl circle",
+   "camera": "pull",
+   "elements": [
+    {
+     "type": "map",
+     "country": [
+      "Brazil",
+      "Japan",
+      "Kenya"
+     ],
+     "at": 0
+    },
+    {
+     "type": "chip",
+     "text": "Brazil",
+     "x": 27.0,
+     "y": 12,
+     "cue": "Brazil"
+    },
+    {
+     "type": "chip",
+     "text": "Japan",
+     "x": 50.0,
+     "y": 12,
+     "cue": "Japan"
+    },
+    {
+     "type": "chip",
+     "text": "Kenya",
+     "x": 73.0,
+     "y": 12,
+     "cue": "Kenya"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "kind": "object",
+   "says": "When I share an idea, I move to the side and the idea takes over.",
+   "from": "When I share an idea,",
+   "speaker": "left blob 1.1",
+   "camera": "drift",
+   "elements": [
+    {
+     "type": "obj3d",
+     "name": "bulb",
+     "x": 72,
+     "y": 54,
+     "w": 760,
+     "at": 0
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "share an *idea*"
+     ],
+     "x": 72,
+     "y": 13,
+     "size": 0.85,
+     "cue": "share"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "kind": "compare",
+   "says": "Instead of cutting clips all day, you approve a plan.",
+   "from": "Instead of cutting clips all",
+   "speaker": "center circle 0.7",
+   "camera": "drift",
+   "elements": [
+    {
+     "type": "icon",
+     "name": "scissors",
+     "x": 15,
+     "y": 38,
+     "w": 240,
+     "at": 0.05
+    },
+    {
+     "type": "chip",
+     "text": "cutting clips",
+     "variant": "outline",
+     "x": 15,
+     "y": 61,
+     "at": 0.1
+    },
+    {
+     "type": "icon",
+     "name": "clipboard-check",
+     "x": 85,
+     "y": 38,
+     "w": 240,
+     "cue": "approve"
+    },
+    {
+     "type": "chip",
+     "text": "approve a plan",
+     "x": 85,
+     "y": 61,
+     "cue": "plan"
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "kind": "plain",
+   "says": "Did you change something? It remembers for the next video.",
+   "from": "Did you change something? It",
+   "speaker": "right arch",
+   "zoom": [
+    1.12,
+    1.02
+   ],
+   "camera": "pull",
+   "elements": [
+    {
+     "type": "icon",
+     "name": "brain",
+     "x": 28,
+     "y": 58,
+     "w": 430,
+     "at": 0
+    },
+    {
+     "type": "headline",
+     "lines": [
+      "it *remembers*"
+     ],
+     "x": 28,
+     "y": 20,
+     "size": 1,
+     "cue": "It"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "kind": "plain",
+   "says": "and when it matters most, I come back to the full screen.",
+   "from": "and when it matters most,",
+   "look": "editorial",
+   "speaker": "left circle",
+   "camera": "push",
+   "elements": [
+    {
+     "type": "headline",
+     "lines": [
+      "when it",
+      "*matters* most"
+     ],
+     "x": 72,
+     "y": 46,
+     "size": 1.1,
+     "cue": "when",
+     "outCue": "I"
+    }
+   ],
+   "moves": [
+    {
+     "cue": "come",
+     "to": "full"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "kind": "cta",
+   "says": "Follow for the next one.",
+   "from": "Follow for the next one.",
+   "speaker": "full",
+   "camera": "drift",
+   "elements": [
+    {
+     "type": "cta",
+     "text": "Follow",
+     "done": "Following",
+     "x": 80,
+     "y": 76,
+     "at": 0.2,
+     "press": 0.8
+    }
+   ]
+  }
+ ],
+ "video": {
+  "faceX": 0.5,
+  "faceY": 0.47,
+  "faceH": 0.34
+ }
+}

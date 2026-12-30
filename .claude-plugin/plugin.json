@@ -1,0 +1,8 @@
+{
+  "name": "capcut-with-claude",
+  "version": "1.0.0",
+  "description": "Claude edits your videos inside CapCut desktop: voiceovers, talking heads, pictures and clips become a CapCut project with animated layers, captions, motion graphics and sound.",
+  "author": {"name": "Creator Frame"},
+  "license": "MIT",
+  "keywords": ["capcut", "video-editing", "captions", "motion-graphics", "talking-head", "voiceover", "shorts", "youtube"]
+}
