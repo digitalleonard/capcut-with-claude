@@ -36,6 +36,9 @@ plan["text"][0]["text"] = "Changed"; save(plan); test("update", c("build", W, "-
 V = T / "two"; test("sound out of a project", c("pull", "Self test", V).returncode == 0 and (V / "public/voice.wav").exists()); n = sum(len(t["segments"]) for t in load()["tracks"])
 (V / "edit.json").write_text(json.dumps({"into": "Self test", "format": "9:16", "clips": [], "text": [{"text": "Added", "at": 1, "for": 1}], "audio": []})); test("add to a project", c("build", V).returncode == 0 and sum(len(t["segments"]) for t in load()["tracks"]) == n + 1)
 out = T / "exports"; out.mkdir(); ff("-f", "lavfi", "-i", f"color=s=108x192:d={load()['duration'] / 1e6}", out / "Self test.mp4"); test("collect", c("collect", "Self test", "--folder", out, "--wait", 8).returncode == 0)
+big = T / "big"; big.mkdir(); (big / "words.json").write_text(json.dumps([{"w": w, "s": i * .6, "e": i * .6 + .5} for i, w in enumerate("people who knew every line. internationally understanding".split())]))
+(big / "edit.json").write_text(json.dumps({"name": "Big captions", "format": "9:16", "clips": [], "captions": {"style": "big"}})); c("build", big); fits = [(len(x["text"]), x["styles"][0]["size"] * 8.92 * 1080 / 1920) for x in (json.loads(m["content"]) for m in load(moved / "Big captions")["materials"]["texts"])]
+test("big captions stay inside a portrait frame", bool(fits) and all(n * px * .72 < 1080 * .95 for n, px in fits))
 plan["clips"][1]["transition"] = "native:Nope"; save(plan); test("unknown CapCut transition is refused", c("check", W, ok=False).returncode != 0)
 if "--graphics" in sys.argv:
     G = T / "graphics test"; test("setup", c("setup").returncode == 0); print(c("doctor").stdout); ex = CAP.parent.parent / "examples"

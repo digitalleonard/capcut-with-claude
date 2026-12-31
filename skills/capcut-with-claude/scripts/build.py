@@ -237,22 +237,22 @@ class Edit:
     def captions(self):
         c = self.s.get("captions")
         if not c: return
-        c = {"style": c} if isinstance(c, str) else {} if c is True else dict(c); st = c.get("style", "highlight"); port = self.H > self.W; W = self.words.W
+        c = {"style": c} if isinstance(c, str) else {} if c is True else dict(c); st = c.get("style", "highlight"); port = self.H > self.W; thin = self.H >= self.W; W = self.words.W
         if st not in CAPS: return self.err.append(f"captions: style '{st}' must be one of {sorted(CAPS)}")
         if not W: return self.err.append("captions: run listen first, there is no transcript")
-        most = c.get("words", 1 if st == "word" else 3 if st == "big" else 4 if port else 6); G = []; lim = 15 if st == "big" else 20 if port else 34
+        most = c.get("words", 1 if st == "word" else 3 if st == "big" else 4 if thin else 6); G = []; lim = 15 if st == "big" else 20 if thin else 34
         for w in W:
             if not w["w"]: continue
             if not G or len(G[-1]) >= most or len(" ".join(x["w"] for x in G[-1])) + len(w["w"]) > lim or re.search(r"[.!?,;:]$", G[-1][-1]["w"]) or w["s"] - G[-1][-1]["e"] > .5: G.append([w])
             else: G[-1].append(w)
-        look = {"y": 74 if port else 90, "size": {"clean": 56, "box": 52, "highlight": 60, "big": 96, "word": 120}[st] * (1.12 if port else 1), "font": "black" if st in ("big", "word") else "bold", **c}; hide = [(self.span(x, "captions hide")) for x in c.get("hide", [])]; acc = c.get("accent", self.s.get("accent", "#FFD400"))
+        look = {"y": 74 if port else 90, "size": {"clean": 56, "box": 52, "highlight": 60, "big": 84 if thin else 96, "word": 120}[st] * (1.12 if port and st != "big" else 1), "font": "black" if st in ("big", "word") else "bold", **c}; hide = [(self.span(x, "captions hide")) for x in c.get("hide", [])]; acc = c.get("accent", self.s.get("accent", "#FFD400"))
         if st == "box": look.setdefault("box", ["#0B0B0F", .78])
         else: look.setdefault("stroke", ["#000000", .09])
-        up = c.get("upper", st in ("big", "word"))
+        up = c.get("upper", st in ("big", "word")); want = look["size"]
         for k, g in enumerate(G):
             a = max(0, g[0]["s"] - .04); nx = G[k + 1][0]["s"] - .04 if k + 1 < len(G) else 1e9; z = min(nx, g[-1]["e"] + .45)
             if any(p < z and (q or 1e9) > a for p, q in hide): continue
-            t = [x["w"].upper() if up else x["w"] for x in g]; T = " ".join(t)
+            t = [x["w"].upper() if up else x["w"] for x in g]; T = " ".join(t); room = .84 * self.W / (min(self.W, self.H) / 1080); look["size"] = min(want, room / ((len(T) + .5 * len(re.findall("[WMwm]", T))) * (.72 if up else .6)))   # a long word or line gets smaller, never wider than the frame
             if st in ("clean", "box", "word"): self.words_on({**look, "text": T, "in": "pop" if st == "word" else "none", "inTime": .16, "_a": a}, a, max(z, a + .08), "caption", 90, True, []); continue
             pos = 0
             for j, w in enumerate(g):   # the spoken word takes the accent colour

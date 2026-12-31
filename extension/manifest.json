@@ -4,7 +4,7 @@
   "display_name": "CapCut with Claude",
   "version": "1.0.0",
   "description": "Claude edits your videos inside CapCut desktop.",
-  "long_description": "Give Claude a voiceover, a script, pictures, clips or a talking-head video. It builds a CapCut project with animated pictures, titles, captions, motion graphics and sound, each on its own track, so you can keep editing in CapCut. Everything runs on your computer.",
+  "long_description": "Give Claude a voiceover, a script, pictures, clips or a talking-head video. It builds a CapCut project with animated pictures, titles, captions, motion graphics and sound, each on its own track, so you can keep editing in CapCut. Everything runs on your computer. Tested on a Mac. Not tested on Windows yet.",
   "author": {"name": "Creator Frame"},
   "license": "MIT",
   "icon": "icon.png",

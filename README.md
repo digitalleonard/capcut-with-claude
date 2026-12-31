@@ -24,6 +24,8 @@ Motion graphics are drawn by code on your computer, so they cost nothing. If you
 
 ## Install
 
+> **Windows: not tested yet.** Version 1.0.0 was built and tested on a Mac. The code for Windows is in here, but nobody has run it with CapCut on a real Windows computer. If you try it, open an issue and say what happened.
+
 ### Claude Code (terminal, or the Code tab in the desktop app)
 
 ```
