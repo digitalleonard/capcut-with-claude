@@ -1,10 +1,12 @@
 import {Composition} from 'remotion';
 import {Main} from './Main';
+import {Thumb} from './Thumb';
 import type {Board} from './types';
 
 const empty: Board = {format: '16:9', fps: 30, duration: 2, look: 'clean', scenes: [], sfx: [], words: []};
 
-export const Root = () => (
+export const Root = () => (<>
+  <Composition id="Thumb" component={Thumb as any} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{thumb: {}} as any} />
   <Composition
     id="Main"
     component={Main as any}
@@ -19,4 +21,4 @@ export const Root = () => (
       return {width: w, height: h, fps, durationInFrames: Math.max(1, Math.round(props.duration * fps))};
     }}
   />
-);
+</>);

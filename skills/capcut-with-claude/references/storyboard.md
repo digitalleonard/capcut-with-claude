@@ -72,6 +72,14 @@ Timing: `cue` ("a spoken phrase in this scene", or "word #2") or `at`. To leave 
 
 - `walk`: a guided tour of a page. `src` (a capture in `public/`), `device` (browser, laptop, window), `url`, `label` ("Real page" or "Recreated screen"), `w`, `h`, `stops` [{cue, x, y, s, w, h, click}]: the cursor goes to `x`, `y` in percent of the capture, the page zooms to `s`, and `w`, `h` draw a highlight box; `px`, `py` park the cursor beside a small number instead of on it
 
+### Rebuilt screens and the slanted camera
+How to use them well is in `references/tutorial_style.md`.
+- `chat`: an AI chat app drawn from scratch. `text` (typed; `**marked**` gets a coloured band, `\n` a new line), `greeting`, `model`, `cps`, `send` (false leaves it typed), `sendCue`, `size`, `w`, `items` [text, or {text, done: true}, or {file, text, src or icon}], each with an optional `cue`
+- `timeline`: `CAP timeline "<CapCut project>" <folder>` writes `timeline.json` from a real project; the element reads it (`data` for another file). `lit` [{cue, track}] lights a row when it is named: Text, Pictures, Voice, Music, Sounds. `show` seconds in view, `spans` [{cue, show}] zooms out or in, `play` [from, to] and `playFor` move the playhead
+- `wall`: `srcs` (pictures in `public/`), `label` with a counter, `fill` seconds, `cols`, then `focus` (which one) and `focusCue`, `swaps` [{cue, src, label}]
+- `receipt`: `title`, `items` [{label, value, icon, cue}], `total`, `totalLabel`, `totalCue` (blurred until then)
+- **Any element** takes `angles` [{at or cue, glide, rx, ry, rz, s, x, y}] to lean it in 3D, and `soft` (left, right, both) to blur that side. It works on `footage` too, so a real screen recording can lean
+
 ## Characters
 - `stick`: `pose` (stand, point, up, think, cheer, shrug, sad, sit, hold, push), `mood` (calm, happy, sad, shock, angry), `h`, `say` (speech bubble), `prop` (icon name in the hand), `walkFrom` (percent, walks in from there), `talk`, `scarf` (colour), `poses` [{cue, pose, mood}] to act through the line
 

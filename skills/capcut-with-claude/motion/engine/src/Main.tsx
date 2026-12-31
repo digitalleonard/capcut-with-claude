@@ -1,4 +1,5 @@
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Chat, Lean, Receipt, Timeline, Wall} from './App';
 import {Backdrop, Finish} from './Backdrop';
 import {Bars, Checklist, Compare, Flow, LineChart, PriceChart, Progress, WorldMap} from './Data';
 import {Icons} from './Icon';
@@ -13,14 +14,14 @@ import {alpha, getLook, in4, io, Look, mix, out5, p, pop} from './theme';
 import type {Board, El, SceneT} from './types';
 
 const REG: Record<string, any> = {headline: Headline, ghost: Ghost, chip: Chip, counter: Counter, obj3d: Obj3D, line: LineChart, price: PriceChart, bars: Bars, checklist: Checklist, compare: Compare, flow: Flow, map: WorldMap, progress: Progress,
-  phone: Phone, browser: Browser, prompt: Prompt, terminal: Terminal, cursor: Cursor, arrow: Arrow, scribble: Scribble, orbit: Orbit, image: Pic, icon: IconTile, blob: Blob, step: StepCard, lowerthird: LowerThird, cta: Cta, footage: Footage, burst: Burst, stick: Stick, walk: Walk, toon: Toon, level: Level};
+  phone: Phone, browser: Browser, prompt: Prompt, terminal: Terminal, cursor: Cursor, arrow: Arrow, scribble: Scribble, orbit: Orbit, image: Pic, icon: IconTile, blob: Blob, step: StepCard, lowerthird: LowerThird, cta: Cta, footage: Footage, burst: Burst, stick: Stick, walk: Walk, toon: Toon, level: Level, chat: Chat, timeline: Timeline, wall: Wall, receipt: Receipt};
 const FULL = new Set(['map', 'cursor', 'arrow', 'burst', 'toon', 'level']); // these place themselves in frame coordinates
 const SELF = new Set(['headline', 'counter', 'chip', 'step', 'lowerthird', 'cta', 'flow', 'checklist', 'bars', 'compare', 'ghost', 'orbit', 'blob', 'scribble', 'obj3d', 'stick']); // these animate themselves in
 
 const Item = ({e, L, u, f: sf}: {e: El; L: Look; u: number; f: number}) => {
   const {fps, width: W} = useVideoConfig(); const f = sf - Math.round(e.at * fps); if (f < 0) return null; if (e.out != null && sf > e.out * fps + 8) return null;
   const C = REG[e.type]; if (!C) return null; const ex = e.out != null ? p(sf, e.out * fps, 8, in4) : 0;
-  const body = <C e={e} L={L} u={u} f={f} />;
+  const raw = <C e={e} L={L} u={u} f={f} />; const body = e.angles?.length ? <Lean angles={e.angles} at={e.at} f={f} u={u} soft={e.soft} L={L}>{raw}</Lean> : raw;
   if (FULL.has(e.type) || (e.type === 'footage' && e.w == null)) return <AbsoluteFill style={{opacity: 1 - ex}}>{body}</AbsoluteFill>;
   const kind = e.enter ?? (SELF.has(e.type) ? 'none' : 'rise'); const t = p(f, 0, 20), s = pop(f, fps); const D = 1.1 * W;
   const inn = kind === 'pop' ? `scale(${s})` : kind === 'left' ? `translateX(${-(1 - t) * D}px)` : kind === 'right' ? `translateX(${(1 - t) * D}px)` : kind === 'up' ? `translateY(${(1 - t) * D}px)` : kind === 'down' ? `translateY(${-(1 - t) * D}px)` : kind === 'rise' ? `translateY(${(1 - t) * 130 * u}px) scale(${mix(t, 0.9, 1)})` : '';

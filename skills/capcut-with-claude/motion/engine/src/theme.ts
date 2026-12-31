@@ -39,6 +39,8 @@ const LOOKS: Record<string, Look> = {
     card: '#17133A', cardInk: '#F4F1FF', small: sans4, key: sans8, note: hand, finish: 'accent', backdrop: 'rain'},
   mint: {name: 'mint', dark: false, glow: false, bg: '#DDF3E8', ink: '#0E3B2E', soft: '#4F7E6E', accent: '#0B8F63', accent2: '#FFB84D',
     card: '#FFFFFF', cardInk: '#0E3B2E', small: serif4, key: sans8, note: hand, finish: 'silver', backdrop: 'dots'},
+  studio: {name: 'studio', dark: true, glow: false, bg: '#101216', ink: '#F3F4F6', soft: '#9AA0AB', accent: '#4F8CFF', accent2: '#F3F4F6',
+    card: '#1D2027', cardInk: '#F3F4F6', small: sans4, key: sans8, note: sans4, finish: 'silver', backdrop: 'glow'},
   atlas: {name: 'atlas', dark: false, glow: false, bg: '#86BDB3', ink: '#0F2A33', soft: '#35565C', accent: '#C3222C', accent2: '#F6E7BE',
     card: '#F3EBD3', cardInk: '#0F2A33', small: hand, key: {fontFamily: 'Anton', fontWeight: 400, letterSpacing: '0.01em'}, note: hand, finish: 'gold', backdrop: 'gridlit'},
 };

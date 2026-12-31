@@ -40,6 +40,13 @@ Numbers change after every step, so use the latest list. Flow's page changes oft
 - Give titles a `stroke` when they sit on a picture. Plain letters got lost against the hills in this run.
 - "Waves of heat" came back as fire. Say what you don't want too: "no fire, no flames, no smoke".
 
+## Same character, same style
+Make the character sheet first: front, side and back of the same person on a plain background, two versions, and let them pick. In Flow, add the chosen picture to each new prompt as a reference instead of only describing the person again. Do the same with one finished shot for the style.
+
+Work from `shots.json`: one prompt per shot, and name each download by its shot number. `CAP place` does the rest.
+
+If the credits run out, stop and say how many shots are left. Motion graphics or their own pictures can fill the gaps, or they can go on tomorrow.
+
 ## Prompts that match each other
 Write one style line and one line per character, and paste them unchanged into every prompt. Then say what this picture shows, the camera and the light. Ask for no words in the picture. Titles go on in CapCut. Leave calm space where a title will sit.
 

@@ -9,10 +9,24 @@ Claude edits your video, and the result is a normal CapCut project. Every pictur
 ## What you can give it
 
 - A voiceover. Claude listens to it and puts pictures or motion graphics on the words.
+- Nothing yet. Claude suggests video ideas, and you pick one.
 - A script, or only an idea. Claude writes the script with you and reads it aloud with a free voice that runs on your computer.
 - A talking-head video. It cuts long pauses if you want that, zooms in on strong lines, adds captions, and can move you into a circle or a corner while graphics explain what you are saying.
 - Your own pictures and clips.
+- A CapCut project where you only imported your files. Claude finds the voiceover and puts every picture on the words it belongs to.
 - A project that is already in CapCut. Claude adds captions, titles and graphics on new tracks and leaves yours alone.
+
+## What it does along the way
+
+- Makes a timed shot list from the voice, so you know which picture goes where.
+- Offers styles and a character sheet before the pictures are made.
+- Builds a small preview video you can watch before CapCut opens.
+- Reads what you changed in CapCut and, if you agree, uses that in the next edit.
+- Uses your own folder of music and sound effects.
+- Makes three thumbnails.
+- At the end you choose: check it and export it yourself, or let Claude export it.
+
+There is a list of [prompts to copy](docs/prompts.md).
 
 It works in landscape, portrait, square and 4:5, for shorts and longer videos.
 
@@ -24,7 +38,7 @@ Motion graphics are drawn by code on your computer, so they cost nothing. If you
 
 ## Install
 
-> **Windows: not tested yet.** Version 1.0.0 was built and tested on a Mac. The code for Windows is in here, but nobody has run it with CapCut on a real Windows computer. If you try it, open an issue and say what happened.
+It runs on Mac and Windows. If something doesn't work on your computer, [open an issue](https://github.com/digitalleonard/capcut-with-claude/issues) with your CapCut version and the message you got.
 
 ### Claude Code (terminal, or the Code tab in the desktop app)
 
@@ -61,8 +75,8 @@ Claude builds the project, tells you its name, and it is first in CapCut's list.
 
 ## What you need
 
-- A Mac with CapCut desktop, opened at least once. Built and tested with CapCut 10.0.0 on an Apple Silicon Mac. There is code for Windows, but it hasn't been tried with CapCut on a real Windows computer yet.
-- ffmpeg, Node.js, whisper.cpp and Python 3. On a Mac: `brew install ffmpeg node whisper-cpp python`
+- A Mac or a Windows PC with CapCut desktop, opened at least once. It was built with CapCut 10.0.0 on an Apple Silicon Mac.
+- ffmpeg, Node.js, whisper.cpp and Python 3. On a Mac: `brew install ffmpeg node whisper-cpp python`. On Windows: `winget install Gyan.FFmpeg OpenJS.NodeJS.LTS Python.Python.3.13`, and the setup fetches whisper by itself.
 - About 1.5 GB for the graphics engine and the speech model, downloaded once. The free voice is about 340 MB more. Claude asks before it installs anything.
 - Google Chrome, only for the Flow window.
 
@@ -76,7 +90,7 @@ New work always goes into a new project. When Claude adds to a project you alrea
 - Transitions and animations are made with keyframes. CapCut's own effects and templates are not included. You can also use CapCut's own transitions, once you have used one in a saved CapCut project on your computer. Ask Claude which ones it can see.
 - A scene where you appear in a circle or a corner arrives as one finished clip. You can move or cut it in CapCut. To change what is inside, ask Claude.
 - The longest edit exported in testing was 8.5 minutes, with 824 clips on the timeline. Drawing the graphics takes most of the time on a video that long.
-- Claude can press Export for you only if it has a tool that controls your screen. Otherwise you press it, and Claude checks the finished file.
+- Claude can press Export for you only if it has a tool that controls your screen. Otherwise you press it, and Claude can check the finished file.
 - Claude can't hear the mix. Listen once before you post.
 - Flow's website changes often, and what it costs depends on your Google plan.
 

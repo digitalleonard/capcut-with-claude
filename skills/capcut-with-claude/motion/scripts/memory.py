@@ -1,9 +1,9 @@
 """What the editor has learned about this person. Kept in ~/.capcut-with-claude/profile.json on this computer and never sent anywhere."""
-import datetime, json
+import datetime, json, os
 from pathlib import Path
 
 EMPTY = {"about": {}, "rules": [], "layouts": {}, "videos": []}
-def path(home): return Path(home) / "profile.json"
+def path(home): return Path(os.environ.get("CAPCUT_CLAUDE_PROFILE") or Path(home) / "profile.json")
 def load(home):
     p = path(home)
     try: return {**json.loads(json.dumps(EMPTY)), **json.loads(p.read_text(encoding="utf-8"))}

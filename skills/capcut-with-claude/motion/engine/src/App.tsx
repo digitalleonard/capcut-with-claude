@@ -1,0 +1,79 @@
+import {Img, staticFile, useVideoConfig} from 'remotion';
+import {Glyph} from './Icon';
+import {itemF} from './Data';
+import type {P} from './Text';
+import {alpha, io, mix, p, pop} from './theme';
+
+const src = (s: string) => (/^https?:/.test(s) ? s : staticFile(s));
+const T = (o: any = {}) => ({fontFamily: 'Inter', letterSpacing: '-0.02em', ...o});
+const acc = (L: any) => (L.accent === '#FFFFFF' ? '#3D8BFF' : L.accent);
+const glass = (L: any, u: number) => ({background: `color-mix(in srgb, ${L.card} 94%, ${L.cardInk})`, border: `${1.5 * u}px solid ${alpha(L.cardInk, 0.12)}`, boxShadow: `0 ${40 * u}px ${110 * u}px rgba(0,0,0,${L.dark ? 0.55 : 0.2})`});
+
+/** Leans anything back in 3D, like a camera moving over a desk. angles: [{at, rx, ry, rz, s, x, y}] */
+export const Lean = ({angles, f, at, u, soft, L, children}: any) => {
+  const {fps} = useVideoConfig(); let v = {rx: 0, ry: 0, rz: 0, s: 1, x: 0, y: 0}; const K = Object.keys(v) as (keyof typeof v)[];
+  angles.forEach((q: any) => {const t = p(f, (q.at - at) * fps, (q.glide ?? 1.1) * fps, io); K.forEach((k) => {v = {...v, [k]: mix(t, v[k], q[k] ?? (k === 's' ? 1 : 0))};});});
+  const amt = Math.min(1, (Math.abs(v.ry) + Math.abs(v.rx)) / 25); const edge = (side: string) => amt > 0.02 && <div style={{position: 'absolute', inset: '-30%', [side]: '58%', backdropFilter: `blur(${9 * u * amt}px)`, maskImage: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, transparent, #000 70%)`, pointerEvents: 'none'}} />;
+  return <div style={{position: 'relative', width: '100%', height: '100%'}}><div style={{width: '100%', height: '100%', transform: `perspective(${1900 * u}px) translate(${v.x}%, ${v.y}%) scale(${v.s}) rotateX(${v.rx + Math.sin(f / 50) * 0.6 * amt}deg) rotateY(${v.ry + Math.sin(f / 63) * 0.8 * amt}deg) rotateZ(${v.rz}deg)`}}>{children}</div>{soft === 'left' || soft === 'both' ? edge('right') : null}{soft === 'right' || soft === 'both' ? edge('left') : null}</div>;
+};
+
+/** "plain **marked** plain" typed letter by letter; marked parts sit on a coloured band */
+const Typed = ({text, n, L, caret, f, size}: any) => {
+  let left = n; const A = acc(L);
+  return <span style={{whiteSpace: 'pre-wrap'}}>{text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((s: string, i: number) => {const on = s.startsWith('**'); const t = on ? s.slice(2, -2) : s; const show = t.slice(0, Math.max(0, left)); left -= t.length; return show && <span key={i} style={on ? {background: alpha(A, 0.38), boxShadow: `0 0 0 ${size * 0.14}px ${alpha(A, 0.38)}`, borderRadius: size * 0.08, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone'} as any : undefined}>{show}</span>;})}
+    {caret && <span style={{display: 'inline-block', width: size * 0.07, height: size, background: 'currentColor', marginLeft: 3, verticalAlign: '-15%', opacity: f % 20 < 11 ? 1 : 0}} />}</span>;
+};
+/** A chat app drawn from scratch: greeting, typed message, send, then the answer line by line */
+export const Chat = ({e, L, u, f}: P) => {
+  const {fps} = useVideoConfig(); const W = (e.w ?? 1300) * u, A = acc(L), S = (e.size ?? 40) * u; const plain = (e.text ?? '').replace(/\*\*/g, ''); const cps = e.cps ?? 30; const end = 10 + (plain.length / cps) * fps; const go = e.send === false ? 1e9 : e.sendAt != null ? (e.sendAt - e.at) * fps : end + 10;
+  const sent = p(f, go, 16, io), press = Math.sin(p(f, go - 5, 9) * Math.PI); const items = e.items ?? []; const n = Math.floor(((f - 10) / fps) * cps);
+  const text = {...T({fontSize: S, lineHeight: 1.42, color: L.cardInk, fontWeight: 400})}; const box = {...glass(L, u), borderRadius: 34 * u, padding: `${30 * u}px ${36 * u}px`};
+  return <div style={{width: W, position: 'relative'}}>
+    {sent < 1 && <div style={{textAlign: 'center', marginBottom: 40 * u * (1 - sent), height: 86 * u * (1 - sent), opacity: 1 - sent, overflow: 'hidden', fontFamily: 'Playfair Display', fontStyle: 'italic', fontSize: 66 * u, color: L.ink, whiteSpace: 'nowrap'}}><span style={{color: A, fontStyle: 'normal', display: 'inline-block', transform: `rotate(${f * 0.8}deg)`}}>✳</span> {e.greeting ?? 'What are we making?'}</div>}
+    {sent > 0 && <div style={{display: 'flex', justifyContent: 'flex-end', marginBottom: 34 * u, opacity: sent}}><div style={{...text, maxWidth: '86%', padding: `${24 * u}px ${32 * u}px`, borderRadius: 30 * u, background: alpha(L.cardInk, L.dark ? 0.12 : 0.07), color: L.ink, transform: `translateY(${(1 - sent) * 120 * u}px)`}}><Typed text={e.text} n={1e4} L={L} size={S} /></div></div>}
+    {sent > 0 && items.map((r: any, i: number) => {const d = f - (typeof r === 'object' && r.at != null ? itemF(e, r, i, fps) : go + 22 + i * 13); const t = p(d, 0, 14); if (d < 0) return null; const o = typeof r === 'string' ? {text: r} : r;
+      return <div key={i} style={{opacity: t, transform: `translateY(${(1 - t) * 30 * u}px)`, marginBottom: 20 * u, ...text, color: L.ink}}>{o.file ? <div style={{...glass(L, u), boxShadow: 'none', borderRadius: 22 * u, padding: `${18 * u}px ${24 * u}px`, display: 'inline-flex', alignItems: 'center', gap: 22 * u}}>{o.src ? <Img src={src(o.src)} style={{width: 128 * u, height: 72 * u, objectFit: 'cover', borderRadius: 10 * u}} /> : <Glyph name={o.icon ?? 'file'} size={46 * u} color={A} />}<div><div style={{fontWeight: 800, fontSize: S * 0.82}}>{o.file}</div><div style={{opacity: 0.6, fontSize: S * 0.64}}>{o.text}</div></div></div>
+        : o.done ? <div style={{display: 'inline-flex', alignItems: 'center', gap: 16 * u, padding: `${10 * u}px ${22 * u}px`, borderRadius: 99, background: alpha('#28C840', 0.16)}}><div style={{width: 32 * u, height: 32 * u, borderRadius: 99, background: '#28C840', display: 'grid', placeItems: 'center', transform: `scale(${pop(d, fps, 4)})`}}><Glyph name="check" size={22 * u} color="#fff" /></div>{o.text}</div> : o.text}</div>;})}
+    <div style={{...box, marginTop: sent * 14 * u}}><div style={{...text, minHeight: mix(sent, S * 2.6, S * 1.3)}}>{sent > 0.4 ? <span style={{opacity: 0.4}}>Reply...</span> : n > 0 ? <Typed text={e.text} n={n} L={L} caret={f < go} f={f} size={S} /> : <span style={{opacity: 0.4}}>How can I help you today?</span>}</div>
+      <div style={{display: 'flex', alignItems: 'center', gap: 22 * u, marginTop: 16 * u}}><Glyph name="plus" size={36 * u} color={alpha(L.cardInk, 0.55)} /><div style={{flex: 1}} />{e.model && <div style={T({fontSize: 26 * u, color: alpha(L.cardInk, 0.6)})}>{e.model}</div>}<div style={{width: 62 * u, height: 62 * u, borderRadius: 16 * u, background: n > 0 || sent ? A : alpha(L.cardInk, 0.2), display: 'grid', placeItems: 'center', transform: `scale(${1 - 0.2 * press})`}}><Glyph name={sent > 0.5 && f < go + 22 + items.length * 13 ? 'square' : 'arrow-up'} size={34 * u} color="#fff" /></div></div></div></div>;
+};
+
+const TRACK: any = {text: ['#A2453E', 44], video: ['#176B62', 108], voice: ['#17447A', 74], music: ['#143865', 50], sound: ['#1C5C9A', 44]};
+const wave = (i: number, k: number) => 0.18 + 0.8 * Math.abs(Math.sin(i * 1.7 + k) * Math.sin(i * 0.31 + k * 2) * Math.cos(i * 0.057));
+/** An editing timeline drawn from a real CapCut project (CAP timeline). Tracks light up as they are named. */
+export const Timeline = ({e, L, u, f}: P) => {
+  const {fps} = useVideoConfig(); const W = (e.w ?? 1640) * u, A = acc(L), head = 210 * u, tr = e.tracks ?? [], total = e.total ?? 10; let show = e.show ?? total;
+  (e.spans ?? []).forEach((q: any) => {const t = p(f, (q.at - e.at) * fps, 1.4 * fps, io); show = Math.exp(mix(t, Math.log(show), Math.log(Math.min(total, q.show ?? total))));}); const inner = W - head - 30 * u, X = (s: number) => (s / show) * inner;
+  const play = mix(Math.min(1, f / ((e.playFor ?? 8) * fps)), (e.play ?? [0.02, 0.6])[0], (e.play ?? [0.02, 0.6])[1]) * inner; const step = [1, 2, 5, 10, 15, 30, 60, 120, 300].find((x) => show / x <= 10) ?? 600;
+  return <div style={{width: W, ...glass(L, u), borderRadius: 26 * u, overflow: 'hidden', paddingBottom: 26 * u, color: L.cardInk}}>
+    <div style={{display: 'flex', justifyContent: 'space-between', padding: `${20 * u}px ${28 * u}px`, ...T({fontSize: 26 * u})}}><b>{e.title ?? 'My project'}</b><span style={{opacity: 0.5, fontFamily: 'JetBrains Mono', fontSize: 21 * u}}>{Math.floor(total / 60)}:{String(Math.round(total % 60)).padStart(2, '0')}</span></div>
+    <div style={{position: 'relative'}}><div style={{position: 'relative', height: 34 * u, marginLeft: head, overflow: 'hidden', width: inner}}>{Array.from({length: Math.min(40, Math.floor(show / step) + 1)}).map((_, i) => <span key={i} style={{position: 'absolute', left: X(i * step), fontFamily: 'JetBrains Mono', fontSize: 17 * u, opacity: 0.45}}>{Math.floor((i * step) / 60)}:{String((i * step) % 60).padStart(2, '0')}</span>)}</div>
+      {tr.map((t: any, k: number) => {const [c, h0] = TRACK[t.kind] ?? TRACK.video, h = h0 * u; const q = (e.lit ?? []).find((x: any) => x.track === t.name); const on = e.lit ? (q ? p(f, (q.at - e.at) * fps, 14, io) : 0) : 1; const o = mix(on, 0.28, 1);
+        return <div key={k} style={{display: 'flex', alignItems: 'center', marginTop: 9 * u, opacity: p(f, 3 + k * 3, 12)}}><div style={{width: head, paddingLeft: 28 * u, display: 'flex', gap: 12 * u, alignItems: 'center', opacity: o, ...T({fontSize: 25 * u}), boxSizing: 'border-box'}}>{t.name}{e.lit && <div style={{width: 24 * u, height: 24 * u, borderRadius: 99, background: A, display: 'grid', placeItems: 'center', transform: `scale(${q ? pop(f, fps, (q.at - e.at) * fps) : 0})`}}><Glyph name="check" size={16 * u} color="#fff" /></div>}</div>
+          <div style={{position: 'relative', height: h, width: inner, overflow: 'hidden', opacity: o}}>{t.clips.map((q2: any, i: number) => {const [s, d, lab, im] = q2; const l = X(s), w = Math.max(2 * u, X(d) - 2 * u); if (l > inner) return null; const grow = p(f, 5 + k * 3 + Math.min(40, i * 0.8), 12); const bars = Math.min(400, Math.floor(w / (5 * u)));
+            return <div key={i} style={{position: 'absolute', left: l, width: w, height: h, borderRadius: 7 * u, background: c, overflow: 'hidden', transform: `scaleY(${grow})`, transformOrigin: 'bottom', boxShadow: `inset 0 0 0 ${1.2 * u}px rgba(255,255,255,.14)`}}>
+              {im && <div style={{position: 'absolute', left: 0, top: 24 * u, display: 'flex', height: h - 24 * u}}>{Array.from({length: Math.min(14, Math.ceil(w / ((h - 24 * u) * 1.5)) + 1)}).map((_, j) => <Img key={j} src={src(im)} style={{height: h - 24 * u, width: (h - 24 * u) * 1.5, objectFit: 'cover', flexShrink: 0}} />)}</div>}
+              {['voice', 'music', 'sound'].includes(t.kind) && <svg width={w} height={h} style={{position: 'absolute'}}>{Array.from({length: bars}).map((_, j) => {const v = wave(j + s * 9, k + 1) * h * 0.7; return <rect key={j} x={j * 5 * u} y={h - v} width={3 * u} height={v} fill="#5AA2E8" opacity={0.75} />;})}</svg>}
+              {lab && w > 46 * u && <div style={{position: 'absolute', left: 8 * u, top: t.kind === 'text' ? 11 * u : 3 * u, right: 4 * u, whiteSpace: 'nowrap', overflow: 'hidden', ...T({fontSize: (t.kind === 'text' ? 19 : 15) * u, color: '#fff'})}}>{lab}</div>}</div>;})}</div></div>;})}
+      <div style={{position: 'absolute', left: head + play, top: 4 * u, bottom: -8 * u, width: 3 * u, background: L.dark ? '#fff' : '#111'}}><div style={{position: 'absolute', left: -8 * u, top: 0, width: 19 * u, height: 22 * u, borderRadius: `${4 * u}px ${4 * u}px ${10 * u}px ${10 * u}px`, background: L.dark ? '#fff' : '#111'}} /></div></div></div>;
+};
+
+/** Pictures filling a wall from the middle outwards, then one comes forward. srcs, count label, focus + focusCue, swaps [{cue, src, label}] */
+export const Wall = ({e, L, u, f}: P) => {
+  const {fps} = useVideoConfig(); const S: string[] = e.srcs ?? []; const N = S.length, cols = e.cols ?? Math.ceil(Math.sqrt(N * 1.3)), rows = Math.ceil(N / cols); const W = (e.w ?? 1660) * u, g = 14 * u, cw = (W - g * (cols - 1)) / cols, ch = (cw * 9) / 16; const every = (e.fill ?? 2.4) * fps / Math.max(N, 1);
+  const order = S.map((_, i) => i).sort((a, b) => {const d = (i: number) => Math.hypot((i % cols) - (cols - 1) / 2, (Math.floor(i / cols) - (rows - 1) / 2) * 1.2); return d(a) - d(b);}); const rank = new Map(order.map((i, k) => [i, k])); const done = Math.min(N, Math.max(0, Math.floor((f - 6) / every) + 1));
+  const sw = e.swaps ?? []; const foc = e.focusAt != null ? p(f, (e.focusAt - e.at) * fps, 20, io) : 0; const cur = sw.filter((q: any) => f >= (q.at - e.at) * fps).length - 1; const big = W * 0.62;
+  return <div style={{width: W, position: 'relative'}}>{e.label && <div style={{textAlign: 'center', marginBottom: 26 * u, opacity: 1 - foc}}><span style={{...glass(L, u), display: 'inline-block', borderRadius: 99, padding: `${12 * u}px ${30 * u}px`, ...T({fontSize: 28 * u, color: L.cardInk})}}>{e.label} <b style={{color: done === N ? '#28C840' : acc(L), marginLeft: 14 * u}}>{done} / {N}</b></span></div>}
+    <div style={{display: 'grid', gridTemplateColumns: `repeat(${cols}, ${cw}px)`, gap: g, opacity: mix(foc, 1, 0.25)}}>{S.map((x, i) => {const t = p(f, 6 + rank.get(i)! * every, 13); return <div key={i} style={{width: cw, height: ch, borderRadius: 12 * u, background: alpha(L.ink, 0.07), overflow: 'hidden'}}><Img src={src(x)} style={{width: '100%', height: '100%', objectFit: 'cover', opacity: t, transform: `scale(${mix(t, 1.25, 1)})`}} /></div>;})}</div>
+    {foc > 0 && <div style={{position: 'absolute', left: '50%', top: '50%', width: big, transform: `translate(-50%,-50%) scale(${mix(foc, 0.3, 1)})`, opacity: Math.min(1, foc * 3)}}><div style={{position: 'relative', width: big, height: (big * 9) / 16, borderRadius: 26 * u, overflow: 'hidden', boxShadow: `0 ${40 * u}px ${120 * u}px rgba(0,0,0,.6)`}}><Img src={src(S[e.focus ?? 0])} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      {sw.map((q: any, i: number) => {const t = p(f, (q.at - e.at) * fps, 16, io); return t > 0 && <div key={i} style={{position: 'absolute', inset: 0, clipPath: `inset(0 ${(1 - t) * 100}% 0 0)`}}><Img src={src(q.src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></div>;})}</div>
+      {sw.length > 0 && <div style={{display: 'flex', justifyContent: 'center', gap: 14 * u, marginTop: 24 * u}}>{sw.map((q: any, i: number) => <span key={i} style={{...T({fontSize: 28 * u, fontWeight: 800}), padding: `${9 * u}px ${24 * u}px`, borderRadius: 99, background: i === cur ? L.ink : 'transparent', color: i === cur ? L.bg : L.soft}}>{q.label}</span>)}</div>}</div>}</div>;
+};
+
+/** A cost card. Rows arrive on their cue; the total stays blurred until totalCue */
+export const Receipt = ({e, L, u, f}: P) => {
+  const {fps} = useVideoConfig(); const A = acc(L); const t = e.totalAt != null ? p(f, (e.totalAt - e.at) * fps, 14) : 1;
+  return <div style={{width: (e.w ?? 720) * u, ...glass(L, u), borderRadius: 34 * u, padding: 44 * u, boxSizing: 'border-box', color: L.cardInk, ...T({fontSize: 34 * u})}}><div style={{fontWeight: 800, fontSize: 40 * u, marginBottom: 20 * u}}>{e.title ?? 'What it cost'}</div>
+    {(e.items ?? []).map((r: any, i: number) => {const q = p(f - itemF(e, r, i, fps), 0, 13); return <div key={i} style={{display: 'flex', alignItems: 'center', gap: 18 * u, padding: `${14 * u}px 0`, opacity: q, transform: `translateX(${(1 - q) * 40 * u}px)`}}>{r.icon && <Glyph name={r.icon} size={36 * u} color={A} />}<span>{r.label}</span><div style={{flex: 1, borderBottom: `${2 * u}px dotted ${alpha(L.cardInk, 0.25)}`}} /><b>{r.value}</b></div>;})}
+    <div style={{marginTop: 24 * u, borderTop: `${2 * u}px solid ${alpha(L.cardInk, 0.15)}`, paddingTop: 26 * u, textAlign: 'center'}}><div style={{fontSize: 24 * u, opacity: 0.6}}>{e.totalLabel ?? 'Total'}</div><div style={{fontWeight: 800, fontSize: 116 * u, lineHeight: 1.1, color: t > 0.5 ? A : L.cardInk, filter: `blur(${(1 - t) * 24 * u}px)`, transform: `scale(${mix(t, 0.9, 1)})`}}>{e.total ?? '$0'}</div></div></div>;
+};

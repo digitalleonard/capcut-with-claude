@@ -12,15 +12,15 @@ ENGINE = HOME / "engine"
 MODEL_URL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"
 MODELS = [HOME / "models/ggml-large-v3-turbo-q5_0.bin", Path.home() / ".cutaway/models/ggml-large-v3-turbo-q5_0.bin", Path.home() / ".motion-graphic-editor/models/ggml-large-v3-turbo-q5_0.bin", Path.home() / ".claude-video-vision/models/ggml-large-v3-turbo.bin"]  # reuse a copy that is already on this computer
 TYPES = {"headline", "ghost", "chip", "counter", "obj3d", "line", "price", "bars", "checklist", "compare", "flow", "map", "progress", "phone", "browser", "prompt",
-         "terminal", "cursor", "arrow", "scribble", "orbit", "image", "icon", "blob", "step", "lowerthird", "cta", "footage", "burst", "stick", "walk", "toon", "level"}
+         "terminal", "cursor", "arrow", "scribble", "orbit", "image", "icon", "blob", "step", "lowerthird", "cta", "footage", "burst", "stick", "walk", "toon", "level", "chat", "timeline", "wall", "receipt"}
 POSES = {"stand", "point", "up", "think", "cheer", "shrug", "sad", "sit", "hold", "push"}; MOODS = {"calm", "happy", "sad", "shock", "angry"}
 OBJ = {"coin", "key", "lock", "hourglass", "stopwatch", "gift", "bulb", "magnifier", "trophy", "rocket", "candles", "chip", "robot", "gear", "cash"}
-LOOKS = {"soft", "clean", "redblack", "editorial", "collage", "cinema", "atlas", "whiteboard", "neon", "mint"}; TINTS = {"blue", "magenta", "green", "slate"}
+LOOKS = {"soft", "clean", "redblack", "editorial", "collage", "cinema", "atlas", "whiteboard", "neon", "mint", "studio"}; TINTS = {"blue", "magenta", "green", "slate"}
 ACTS = {"stand", "point", "think", "cheer", "shrug", "sad", "hold", "work", "phone", "headhands", "crossed", "carry", "give", "sit", "hips"}; FEEL = {"calm", "happy", "proud", "sad", "tired", "angry", "shock", "scared"}
 def toon_names(): t = (SKILL / "engine/src/Props.tsx").read_text(encoding="utf-8"); a, b = t.split("export const SETS"); return set(re.findall(r"^  (\w+): \(", a, re.M)), set(re.findall(r"^  (\w+): \{", b, re.M))
 TRANS = {"blur", "whip", "whipup", "zoom", "ribbon", "circle", "flash", "cut", "glide"}
 SFX_T = {"blur": ("swish", .22), "whip": ("whip", .3), "whipup": ("whip", .3), "zoom": ("whoosh", .32), "ribbon": ("whoosh", .38), "circle": ("whoosh", .34), "flash": ("impact", .4)}
-SFX_E = {"level": ("impact", .3), "obj3d": ("whoosh", .16), "chip": ("pop", .24), "counter": ("counter", .2), "step": ("impact", .34), "cta": ("pop", .3), "phone": ("swish", .22), "browser": ("typing", .22), "prompt": ("typing", .24), "terminal": ("typing", .24),
+SFX_E = {"level": ("impact", .3), "obj3d": ("whoosh", .16), "chip": ("pop", .24), "counter": ("counter", .2), "step": ("impact", .34), "cta": ("pop", .3), "phone": ("swish", .22), "browser": ("typing", .22), "prompt": ("typing", .24), "chat": ("typing", .24), "timeline": ("swish", .22), "wall": ("shimmer", .2), "receipt": ("swish", .2), "terminal": ("typing", .24),
          "arrow": ("draw", .2), "scribble": ("draw", .24), "icon": ("pop", .2), "image": ("pop", .18), "map": ("whoosh", .24), "burst": ("shimmer", .26), "line": ("draw", .16), "price": ("draw", .16), "lowerthird": ("swish", .2)}
 
 WIN = sys.platform == "win32"
@@ -72,14 +72,16 @@ def setup(a):
         print("Downloading the speech model (one time, about 550 MB)..."); m = MODELS[0]; m.parent.mkdir(exist_ok=True); t = m.with_suffix(".part"); urllib.request.urlretrieve(MODEL_URL, t); t.rename(m)
     print("Ready. Engine:", ENGINE, "| speech model:", model().name)
 
+def fonts(pub):
+    (pub / "fonts").mkdir(parents=True, exist_ok=True); fs = ENGINE / "node_modules/@fontsource"
+    if not fs.exists(): die("run setup first")
+    for d, s in {"inter-400": "inter/files/inter-latin-400-normal", "inter-800": "inter/files/inter-latin-800-normal", "playfair-400i": "playfair-display/files/playfair-display-latin-400-italic", "playfair-900i": "playfair-display/files/playfair-display-latin-900-italic",
+                 "anton-400": "anton/files/anton-latin-400-normal", "caveat-700": "caveat/files/caveat-latin-700-normal", "mono-400": "jetbrains-mono/files/jetbrains-mono-latin-400-normal"}.items(): shutil.copy(fs / (s + ".woff2"), pub / "fonts" / (d + ".woff2"))
 def new(a):
     src = Path(a.media).expanduser().resolve(); i = probe(src); P = Path(a.dir).expanduser().resolve()
     if (P / "project.json").exists(): die(f"{P} already holds a project")
     if not i["audio"]: die("that file has no sound")
-    pub = P / "public"; (pub / "fonts").mkdir(parents=True); shutil.copytree(SKILL.parent / "sfx", pub / "sfx"); fs = ENGINE / "node_modules/@fontsource"
-    if not fs.exists(): die("run setup first")
-    for d, s in {"inter-400": "inter/files/inter-latin-400-normal", "inter-800": "inter/files/inter-latin-800-normal", "playfair-400i": "playfair-display/files/playfair-display-latin-400-italic", "playfair-900i": "playfair-display/files/playfair-display-latin-900-italic",
-                 "anton-400": "anton/files/anton-latin-400-normal", "caveat-700": "caveat/files/caveat-latin-700-normal", "mono-400": "jetbrains-mono/files/jetbrains-mono-latin-400-normal"}.items(): shutil.copy(fs / (s + ".woff2"), pub / "fonts" / (d + ".woff2"))
+    pub = P / "public"; (pub / "fonts").mkdir(parents=True); shutil.copytree(SKILL.parent / "sfx", pub / "sfx"); fonts(pub)
     mode = "headshot" if i["video"] else "voiceover"; fmt = a.format or ("9:16" if i["video"] and i["h"] > i["w"] else "16:9")
     if mode == "headshot":  # constant frame rate, otherwise lips drift
         run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", "scale='if(gt(iw,ih),-2,min(1080,iw))':'if(gt(iw,ih),min(1080,ih),-2)',fps=30", "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", "-g", "30", "-c:a", "aac", "-b:a", "256k", pub / "speaker.mp4"])
@@ -218,16 +220,16 @@ def compile_(P):
             if gone and not e.get("behind") and ty != "map" and e["at"] < .36 and not s["spots"][0].get("full") and (gone.get("full") or sp.covers({**e, "lines": []}, gone, fmt) > .02 or ty == "headline"): e["at"] = .36
             if "outCue" in e: e["out"] = when({"cue": e.pop("outCue")}, L, tag)
             if e["at"] >= L: err.append(f"{tag}: appears after the scene ends")
-            for q in ("items", "nodes", "messages", "rows", "levels", "routes", "pins", "path", "zooms", "boxes", "marks", "poses", "stops", "light"):
+            for q in ("items", "nodes", "messages", "rows", "levels", "routes", "pins", "path", "zooms", "boxes", "marks", "poses", "stops", "light", "angles", "lit", "spans", "swaps"):
                 for g, it in enumerate(e.get(q) or []):
                     if isinstance(it, dict):
-                        if "cue" in it or q in ("zooms", "boxes", "poses", "stops", "light"): it["at"] = when(it, e["at"], tag + f" {q}[{g}]")
+                        if "cue" in it or q in ("zooms", "boxes", "poses", "stops", "light", "angles", "lit", "spans", "swaps"): it["at"] = when(it, e["at"], tag + f" {q}[{g}]")
                         if "at" in it: beats.append(it["at"])
                         if it.get("icon"): icons.add(it["icon"])
                         if "outCue" in it: it["out"] = when({"cue": it.pop("outCue")}, L, tag)
             for q in ("left", "right"):
                 if isinstance(e.get(q), dict): e[q]["at"] = when(e[q], e["at"] + (.3 if q == "right" else 0), tag)
-            for q, o in (("actCue", "actAt"), ("highlightCue", "highlightAt")):
+            for q, o in (("actCue", "actAt"), ("highlightCue", "highlightAt"), ("focusCue", "focusAt"), ("sendCue", "sendAt"), ("totalCue", "totalAt")):
                 if q in e: e[o] = when({"cue": e.pop(q)}, e["at"] + .7, tag)
             if ty == "headline":
                 if "text" in e: e["lines"] = e.pop("text")
@@ -293,6 +295,15 @@ def compile_(P):
                 if not e.get("src"): err.append(f"{tag}: needs src, a picture of the page in public/")
                 elif (P / "public" / e["src"]).exists(): i2 = probe(P / "public" / e["src"]); e["ratio"] = round(i2["h"] / max(i2["w"], 1), 4)
                 if not e.get("label"): warn.append(f"{tag}: add label \"Real page\" or \"Recreated screen\" so nobody is misled")
+            if ty == "chat": icons |= {"square", "file"}
+            if ty == "timeline" and not e.get("tracks"):
+                q = P / e.get("data", "timeline.json")
+                if q.exists(): e.update({k: v for k, v in load(q).items() if k not in e})
+                else: err.append(f"{tag}: needs {q.name}; make it with: timeline \"<CapCut project>\" <folder>")
+            if ty == "wall":
+                if not e.get("srcs"): err.append(f"{tag}: needs srcs, a list of pictures in public/")
+            for q in [*(e.get("srcs") or []), *[x["src"] for x in (e.get("swaps") or []) + ((e.get("items") or []) if ty == "chat" else []) if isinstance(x, dict) and x.get("src")]]:
+                if not (P / "public" / q).exists(): err.append(f"{tag}: public/{q} does not exist")
             if ty == "cta": icons.update({"bell", "bell-ring", e.get("icon", "bell")})
             if ty in ("image", "footage", "phone", "browser", "walk") and e.get("src") and not re.match("https?:", e["src"]) and not (P / "public" / e["src"]).exists(): err.append(f"{tag}: public/{e['src']} does not exist")
             if ty == "footage" and e.get("src") and (P / "public" / e["src"]).exists() and probe(P / "public" / e["src"])["dur"] < e.get("from", 0) + (L - e["at"]) * e.get("rate", 1) - .1: warn.append(f"{tag}: recording is shorter than the scene; it will freeze or go black")

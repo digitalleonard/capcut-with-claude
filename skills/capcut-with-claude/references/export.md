@@ -2,6 +2,13 @@
 
 CapCut makes the final video. There is no command for it, so somebody has to press Export: the person, or you if you have a tool that controls the screen (computer use). Without one, ask them to press it, then run `collect`.
 
+## Two ways to end
+Ask once, when the edit is ready: do they want to check and export it, or should you?
+
+**They export.** Say: "It's ready in CapCut as '<name>', first in the list. Play it once, listen to the music under the voice, change anything you like, then press Export at the top right." Offer to check the file afterwards with `collect`.
+
+**You export.** Follow the steps below, then give them the finished file and say which frames you looked at.
+
 ## Pressing it yourself (Mac, CapCut 10)
 1. The project is built and CapCut was opened after the build. Open the project: it is first in the list on the Home screen.
 2. Check the picture before exporting: title at the top, the right shape (9:16 and so on), all tracks there.

@@ -1,6 +1,6 @@
 ---
 name: capcut-with-claude
-description: Edits videos inside CapCut desktop. Builds a CapCut project from a voiceover, a script, an idea, pictures, video clips or a talking-head recording, with every picture, title, caption, motion graphic and sound on its own track, animated with keyframes. Also adds captions, titles and graphics to a project that is already in CapCut. Works in landscape, portrait and square, long or short. Use when someone says "edit this in CapCut", "make a CapCut project", "put this on my CapCut timeline", "add captions in CapCut", "edit my talking head in CapCut", "make an explainer in CapCut", "animate these pictures", or asks for a video they can keep editing in CapCut.
+description: Edits videos inside CapCut desktop. Builds a CapCut project from a voiceover, a script, an idea, pictures, video clips or a talking-head recording, with every picture, title, caption, motion graphic and sound on its own track, animated with keyframes. Also adds captions, titles and graphics to a project that is already in CapCut. Works in landscape, portrait and square, long or short. Use when someone says "edit this in CapCut", "make a CapCut project", "put this on my CapCut timeline", "add captions in CapCut", "edit my talking head in CapCut", "make an explainer in CapCut", "animate these pictures", "fill my CapCut project", "learn from my CapCut edits", "give me video ideas and make one", or asks for a video they can keep editing in CapCut.
 ---
 
 # CapCut with Claude
@@ -20,6 +20,7 @@ One short message, and skip whatever they already told you:
 - **Shape:** landscape 16:9, portrait 9:16, square 1:1.
 - **Voice:** their own recording, the sound already in their CapCut project, the free voice on this computer, or a voice from Google Flow.
 - **Pictures:** their own, motion graphics drawn by you, or Google Flow.
+- **The end:** will they check it and export it, or should you export it? Ask when the edit is ready, not before.
 
 If they say "you decide": motion graphics, free voice, 9:16 under 60 seconds and 16:9 above.
 
@@ -29,16 +30,20 @@ If they say "you decide": motion graphics, free voice, 9:16 under 60 seconds and
 |---|---|
 | a voiceover | `CAP start voice.mp3 <folder> --name "Project name" --format 16:9` |
 | a talking-head video | `CAP start video.mp4 <folder> --name "Project name"` |
+| no idea yet, or "do the whole thing" | `references/story.md`, from ideas to thumbnails |
 | a script or an idea | write the script, get a yes on it, `CAP voice script.txt voice.wav`, then as a voiceover |
 | only pictures or clips | `CAP blank <folder> --format 9:16`, then write `edit.json` |
-| a project already in CapCut | `CAP projects`, `CAP inspect "<name>"`, `CAP pull "<name>" <folder>` |
+| a CapCut project with files imported and an empty timeline | `CAP arrange "<name>" <folder>`, then `listen`, `shots`, `place` |
+| an edit already in CapCut | `CAP projects`, `CAP inspect "<name>"`, `CAP pull "<name>" <folder>` |
 
 Then `CAP listen <folder> --names "brand names"`. Read the transcript and correct misheard words by changing only `"w"` in `words.json`. Every time in the edit comes from these words.
 
 ## Make the pictures
 - **Motion graphics:** `CAP suggest <folder>` ranks styles, offer the top three in one line each. `CAP plan <folder> --style <id>` writes `storyboard.json`. That plan is made by rules, so go through every scene with `references/directing.md` and `references/storyboard.md` and improve it. Then `CAP graphics <folder>`. Each scene becomes its own clip in CapCut. Over a full-screen speaker the clip is see-through.
 - **Google Flow:** `references/flow.md`.
+- **One picture per line of the voice:** `CAP shots <folder>` gives the timed list, `CAP place <folder> <pictures>` puts numbered pictures on it (`references/story.md`).
 - **Their own files:** list them as clips in `edit.json`.
+- **A how-to video about an app:** `references/tutorial_style.md`.
 - Mix them. Pictures for the story, motion graphics for numbers, lists and steps.
 
 ## Write edit.json
@@ -59,7 +64,7 @@ Editing rules:
 - Change the picture every 2 to 5 seconds in a short, 3 to 8 in a long video.
 - Most cuts are plain. Save slides, whips and zooms for a change of subject.
 - Titles hold a few words the voice is saying, never a sentence. Keep them off faces and off the captions (captions sit at 90% down in landscape, 74% in portrait).
-- `CAP music <folder> --mood calm|upbeat|tense` writes original music that drops under the voice.
+- `CAP music <folder> --mood calm|upbeat|tense` writes original music that drops under the voice. `CAP sounds "<folder>"` remembers their own music and effects.
 
 ### Talking head
 - `CAP tighten <folder>` lists long pauses and "um"s. Show the list. With their yes: `--apply --zoom`, then `listen` again. The cuts stay open in CapCut, so any of them can be dragged back.
@@ -68,18 +73,31 @@ Editing rules:
 
 ## Check, then build
 1. `CAP check <folder>` until there are no errors. Fix warnings about overlaps, black gaps and text off the frame.
-2. `CAP preview <folder>` and look at `preview/sheet.jpg` yourself. Try `--at 3.2,7.5` for exact moments. If letters show as bars, this ffmpeg has no text support; judge place and size only.
+2. `CAP preview <folder>` and look at `preview/sheet.jpg` yourself. Try `--at 3.2,7.5` for exact moments. If letters show as bars, this ffmpeg has no text support; judge place and size only. `--video` also makes `preview/preview.mp4`, a small rough video with sound. Send it when the edit is longer than a minute or the pictures are new to them.
 3. **CapCut must be closed.** Ask them to save and quit it. Never force it to quit.
 4. `CAP build <folder>`. Then `CAP open`.
 5. Tell them it is ready, its name, and that it is first in the Projects list. Say what you couldn't check, such as how the mix sounds.
 
-Changes: edit the plan, then `CAP build <folder> --again`. If they changed the project by hand in CapCut, the tool stops. Offer `--new` for a second copy. Use `--force` only when they agree to lose their changes. `CAP restore "<name>"` goes back to the last backup.
+Changes: edit the plan, then `CAP build <folder> --again`. If they changed the project by hand in CapCut, the tool stops. Run `CAP compare <folder>` and tell them what they changed. Put those changes in the plan too, or offer `--new` for a second copy. Use `--force` only when they agree to lose their changes. `CAP restore "<name>"` goes back to the last backup.
+
+## Learn from their changes
+When they say they changed something, or before the next edit: `CAP compare <folder>`. It lists what was moved, resized, reworded, removed or added in CapCut. With their yes, add `--learn`: text size, caption size and place, movement and volumes then carry into every later build. Save the reasons they give with `CAP learn --rule`. `CAP profile` and `CAP taste` show what is remembered.
+
+## Thumbnails
+`CAP thumbnails <folder>`: three pictures at 1280x720 from the edit's own images (`references/story.md`, step 9).
+
+## Filling a project they started
+`CAP arrange "<name>" <folder>` reads the files they imported and finds the voiceover, the music and the pictures. Look at `media.jpg`. If the files aren't seen, ask them to open the project once more and quit CapCut. The build puts the edit on that project's empty timeline and uses their files where they are.
 
 ## Editing a project that is already in CapCut
 `CAP pull` takes the project's sound and starts an `edit.json` with `"into": "<name>"`. Building adds your tracks on top and never touches theirs. Building again replaces only what you added. A backup is kept every time. Suggest duplicating the project in CapCut first if it matters to them.
 
 ## Exporting
-They can press Export in CapCut. If they ask you to do it, read `references/export.md`. You press the button only if you have a tool that controls the screen. Either way `CAP collect "<project name>"` waits for the finished video, checks it and says where it is.
+When the edit is open and checked, ask one question: **"Do you want to check it and export it yourself, or should I export it?"** Skip it if they already said.
+- **They export:** say what to look at first (names and numbers in the captions, how loud the music is), then where Export is: top right.
+- **You export:** read `references/export.md`. You can press the button only with a tool that controls the screen. If you have none, say so and go with the first way.
+
+Either way `CAP collect "<project name>"` waits for the finished video, checks it and says where it is.
 
 ## Rules
 - Never overwrite or delete a CapCut project or a source file. New work goes in a new project.

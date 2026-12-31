@@ -58,7 +58,8 @@ def thin(q, eps):
     return o + [q[-1]]
 
 class Edit:
-    def __init__(self, spec, work, d, into=False):
+    def __init__(self, spec, work, d, into=False, keep=(), taste=None):
+        self.keep = {str(x) for x in keep}; self.taste = {**{"text": 1, "caption": 1, "captionY": 0, "move": 1, "music": 1, "sfx": 1}, **(taste or {})}; self.sounds = None
         self.s, self.P, self.d, self.M, self.into = spec, Path(work), d, d["materials"], into; c = d["canvas_config"]; self.W, self.H = c["width"], c["height"]; self.fps = d["fps"] or 30; self.err, self.warn = [], []; self.info = {}; self.mats = {}
         f = self.P / "words.json"; self.words = Words(json.loads(f.read_text(encoding="utf-8")) if f.exists() else []); self.lanes = {}; self.items = []; self.media = None
     def path(self, p):
@@ -83,7 +84,7 @@ class Edit:
     # one visible clip -> transform + keyframes
     def pose(self, c, base, dur, tag):
         """base: x, y, s, r, a. Returns the values CapCut stores, with keyframes in microseconds"""
-        i, o, m = c.get("in", "none"), c.get("out", "none"), c.get("move", "none"); amt = c.get("amount", 1)
+        i, o, m = c.get("in", "none"), c.get("out", "none"), c.get("move", "none"); amt = c.get("amount", 1) * self.taste["move"]
         for v, ok, n in ((i, INS, "in"), (o, INS, "out"), (m, MOVES, "move")):
             if v not in ok: self.err.append(f"{tag}: {n} '{v}' must be one of {sorted(ok)}"); return base, {}
         di = 0 if i == "none" else min(c.get("inTime", .5 if i != "fade" else .3), dur * .45); do = 0 if o == "none" else min(c.get("outTime", .3), dur * .45); T = {0., dur}
@@ -123,7 +124,7 @@ class Edit:
             n += 1
     def stage(self, p):
         """Keep a copy inside the project so it never goes missing. On a Mac this is a clone that takes no extra space."""
-        if self.media is None: return p
+        if self.media is None or str(p) in self.keep: return p       # already in this project's own media list
         self.media.mkdir(parents=True, exist_ok=True); o = self.media / p.name; k = 2
         while o.exists() and (o.stat().st_size != p.stat().st_size or o.stat().st_mtime_ns != p.stat().st_mtime_ns): o = self.media / f"{p.stem}_{k}{p.suffix}"; k += 1
         if not o.exists():
@@ -216,7 +217,7 @@ class Edit:
             if z - a < .1: self.err.append(f"{tag}: starts at {a:.2f}s and ends at {z:.2f}s"); continue
             self.words_on(c, a, z, tag, 60 + c.get("layer", 0))
     def words_on(self, c, a, z, tag, layer, caption=False, parts=None):
-        u = min(self.W, self.H) / 1080; px = c.get("size", 90); f = c.get("font", "bold"); f = FONTS.get(f) or self.path(f)
+        u = min(self.W, self.H) / 1080; px = c.get("size", 90) * (1 if caption else self.taste["text"]); f = c.get("font", "bold"); f = FONTS.get(f) or self.path(f)
         if not Path(f).exists(): return self.err.append(f"{tag}: font not found: {f}")
         T = c["text"]
         if parts is None and "*" in T:   # *word* takes the accent colour
@@ -248,7 +249,7 @@ class Edit:
         look = {"y": 74 if port else 90, "size": {"clean": 56, "box": 52, "highlight": 60, "big": 84 if thin else 96, "word": 120}[st] * (1.12 if port and st != "big" else 1), "font": "black" if st in ("big", "word") else "bold", **c}; hide = [(self.span(x, "captions hide")) for x in c.get("hide", [])]; acc = c.get("accent", self.s.get("accent", "#FFD400"))
         if st == "box": look.setdefault("box", ["#0B0B0F", .78])
         else: look.setdefault("stroke", ["#000000", .09])
-        up = c.get("upper", st in ("big", "word")); want = look["size"]
+        up = c.get("upper", st in ("big", "word")); want = look["size"] = look["size"] * self.taste["caption"]; look["y"] = max(8, min(94, look["y"] + self.taste["captionY"]))
         for k, g in enumerate(G):
             a = max(0, g[0]["s"] - .04); nx = G[k + 1][0]["s"] - .04 if k + 1 < len(G) else 1e9; z = min(nx, g[-1]["e"] + .45)
             if any(p < z and (q or 1e9) > a for p, q in hide): continue
@@ -260,6 +261,10 @@ class Edit:
                 if e - s >= 1.5 / self.fps: self.words_on({**look, "text": T, "in": "pop" if j == 0 and st == "big" else "none", "inTime": .16, "_a": s}, s, e, "caption", 90, True, [(pos, pos + n, acc)])
                 pos += n + 1
 
+    def own_sound(self, name):
+        """A name from the folder the person told us about with `sounds <folder>`"""
+        if self.sounds is None: f = self.taste.get("folder"); self.sounds = [x for x in Path(f).rglob("*") if x.is_file()] if f and Path(f).is_dir() else []
+        n = name.replace("\\", "/").lower(); return next((x for x in self.sounds if x.as_posix().lower().endswith("/" + n) or x.stem.lower() == n), None)
     def sound(self, total):
         speech = []; 
         for w in self.words.W:
@@ -268,10 +273,11 @@ class Edit:
         for n, c in enumerate(self.s.get("audio", [])):
             tag = f"audio {n + 1} ({Path(str(c.get('src', '?'))).name})"; k = c.get("kind", "sfx"); p = self.path(c.get("src", "?"))
             if not p.exists(): q = SKILL / "sfx" / (str(c.get("src")) + ".wav"); p = q if q.exists() else p
+            if not p.exists(): p = self.own_sound(str(c.get("src"))) or p
             if not p.exists(): self.err.append(f"{tag}: file not found"); continue
             i = self.probe(p); a, z = self.span(c, tag, 0); src = c.get("from", 0); left = (i["dur"] - src); z = z if z is not None else a + left
             if k == "music" and total: z = min(z if "for" in c or "until" in c else 1e9, total)
-            vol = c.get("volume", {"voice": 1, "music": .22, "sfx": .35}.get(k, 1)); t = a
+            vol = c.get("volume", {"voice": 1, "music": .22, "sfx": .35}.get(k, 1)) * self.taste.get(k, 1); t = a
             while t < z - .05:   # music that is too short repeats
                 A, Z = D.us(t, self.fps), D.us(min(z, t + left), self.fps); dur = (Z - A) / 1e6; Q = [(0, vol), (dur, vol)]
                 if k == "music" and c.get("duck", True) and speech:
@@ -337,14 +343,14 @@ class Edit:
                 if not words: continue
                 x0, y0, x1, y1 = [q * k for q in self.box(i, t)]; col = i["c"].get("color", "#FFFFFF").lstrip("#")
                 if i["c"].get("in") and v["a"] < .05: continue
-                if HAS_TEXT(): f = self.P / f".t{n}.txt"; f.write_bytes(i["text"].encode()); g.append(f"[{last}]drawtext=fontfile={esc(FONTS['bold'])}:textfile={esc(f)}:expansion=none:fontsize={max(4, i['px'] * k * v['s']):.1f}:fontcolor=0x{col}:borderw=2:x={(x0 + x1) / 2:.0f}-text_w/2:y={(y0 + y1) / 2:.0f}-text_h/2[b{n + 1}]")
+                if HAS_TEXT(): f = self.P / f".t{Path(out).stem}_{n}.txt"; f.write_bytes(i["text"].encode()); g.append(f"[{last}]drawtext=fontfile={esc(FONTS['bold'])}:textfile={esc(f)}:expansion=none:fontsize={max(4, i['px'] * k * v['s']):.1f}:fontcolor=0x{col}:borderw=2:x={(x0 + x1) / 2:.0f}-text_w/2:y={(y0 + y1) / 2:.0f}-text_h/2[b{n + 1}]")
                 else: g.append(f"[{last}]drawbox=x={x0:.0f}:y={y0 + (y1 - y0) * .25:.0f}:w={max(2, x1 - x0):.0f}:h={max(2, (y1 - y0) * .5):.0f}:color=0x{col}@0.8:t=fill[b{n + 1}]")
             else:
                 w, h = max(2, i["in_w"] * v["s"] * k), max(2, i["in_h"] * v["s"] * k); j = sum(1 for q in inp if q == "-i"); inp += ([] if i["i"]["photo"] else ["-ss", f"{max(0, min(i['from'] + (t - i['a']) * i['speed'], i['i']['dur'] - .1)):.3f}"]) + ["-i", str(i["p"])]
                 a = f"rotate={-0 + math.radians(v['r']):.4f}:c=none:ow=rotw({math.radians(v['r']):.4f}):oh=roth({math.radians(v['r']):.4f})," if abs(v["r"]) > .05 else ""
                 g.append(f"[{j}:v]scale={w:.0f}:{h:.0f},format=rgba,{'unpremultiply=inplace=1,format=rgba,' if i['c'].get('premultiplied') else ''}{a}colorchannelmixer=aa={max(0, min(1, v['a'])):.3f},setpts=0[c{n}];[{last}][c{n}]overlay=x={(v['x'] + 1) * W / 2:.1f}-w/2:y={(1 - v['y']) * H / 2:.1f}-h/2:eof_action=repeat[b{n + 1}]")
             n += 1; last = f"b{n}"
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(g), "-map", f"[{last}]", "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace"); [f.unlink() for f in self.P.glob(".t*.txt")]
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(g), "-map", f"[{last}]", "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace"); [f.unlink() for f in self.P.glob(f".t{Path(out).stem}_*.txt")]
         if r.returncode: D.die("preview failed: " + r.stderr[-600:])
 def esc(p):
     """A file path inside an ffmpeg filter: C:\\Users and quotes need care"""
