@@ -32,6 +32,13 @@ Numbers change after every step, so use the latest list. Flow's page changes oft
 4. Make the rest one at a time, at a normal pace. Download each and name it in order: `01_`, `02_`.
 5. Look at every picture before using it. Remake wrong hands, broken words or a character who changed.
 
+## What a real run showed (December 2026, free account)
+- The balance is behind the account picture, top right. The account had 50 credits that refresh daily. One picture on the default model left the balance at 50. Check it again after your first picture, because this can change.
+- Shape and number of pictures: settings icon in the chat panel, then Image defaults. It starts at 16:9 with 2 pictures.
+- A picture takes about 30 seconds. Open it, press download and pick 2K. That takes 15 to 30 seconds more. 4K asks for a paid plan, so leave it.
+- In the desktop app's browser pane, Flow can say "downloaded" while the app is still holding the file. Look for the file in the person's download folder. If it isn't there, ask them to save it from the pane. Don't copy it out of the app's own folders.
+- "Waves of heat" came back as fire. Say what you don't want too: "no fire, no flames, no smoke".
+
 ## Prompts that match each other
 Write one style line and one line per character, and paste them unchanged into every prompt. Then say what this picture shows, the camera and the light. Ask for no words in the picture. Titles go on in CapCut. Leave calm space where a title will sit.
 
