@@ -59,7 +59,7 @@ Claude builds the project, tells you its name, and it is first in CapCut's list.
 
 ## What you need
 
-- A Mac with CapCut desktop, opened at least once. Built and tested with CapCut 10.0.0 on an Apple Silicon Mac. There is code for Windows, but nobody has tried it yet.
+- A Mac with CapCut desktop, opened at least once. Built and tested with CapCut 10.0.0 on an Apple Silicon Mac. There is code for Windows, but it hasn't been tried with CapCut on a real Windows computer yet.
 - ffmpeg, Node.js, whisper.cpp and Python 3. On a Mac: `brew install ffmpeg node whisper-cpp python`
 - About 1.5 GB for the graphics engine and the speech model, downloaded once. The free voice is about 340 MB more. Claude asks before it installs anything.
 - Google Chrome, only for the Flow window.
@@ -71,9 +71,9 @@ New work always goes into a new project. When Claude adds to a project you alrea
 ## Limits
 
 - CapCut has no official way in for other programs. This writes CapCut's project files directly, so a CapCut update could break it until this is updated too.
-- Transitions and animations are made with keyframes. CapCut's own effects and templates are not included. There is an experimental way to use a CapCut transition you already have on your computer.
+- Transitions and animations are made with keyframes. CapCut's own effects and templates are not included. You can also use CapCut's own transitions, once you have used one in a saved CapCut project on your computer. Ask Claude which ones it can see.
 - A scene where you appear in a circle or a corner arrives as one finished clip. You can move or cut it in CapCut. To change what is inside, ask Claude.
-- The longest edit exported in testing was 34 seconds. Longer ones should work the same way, but check them more closely.
+- The longest edit exported in testing was 8.5 minutes, with 824 clips on the timeline. Drawing the graphics takes most of the time on a video that long.
 - Claude can press Export for you only if it has a tool that controls your screen. Otherwise you press it, and Claude checks the finished file.
 - Claude can't hear the mix. Listen once before you post.
 - Flow's website changes often, and what it costs depends on your Google plan.

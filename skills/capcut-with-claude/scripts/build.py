@@ -337,15 +337,18 @@ class Edit:
                 if not words: continue
                 x0, y0, x1, y1 = [q * k for q in self.box(i, t)]; col = i["c"].get("color", "#FFFFFF").lstrip("#")
                 if i["c"].get("in") and v["a"] < .05: continue
-                if HAS_TEXT(): f = self.P / f".t{n}.txt"; f.write_text(i["text"], encoding="utf-8"); g.append(f"[{last}]drawtext=fontfile='{FONTS['bold']}':textfile='{f}':fontsize={max(4, i['px'] * k * v['s']):.1f}:fontcolor=0x{col}:borderw=2:x={(x0 + x1) / 2:.0f}-text_w/2:y={(y0 + y1) / 2:.0f}-text_h/2[b{n + 1}]")
+                if HAS_TEXT(): f = self.P / f".t{n}.txt"; f.write_bytes(i["text"].encode()); g.append(f"[{last}]drawtext=fontfile={esc(FONTS['bold'])}:textfile={esc(f)}:expansion=none:fontsize={max(4, i['px'] * k * v['s']):.1f}:fontcolor=0x{col}:borderw=2:x={(x0 + x1) / 2:.0f}-text_w/2:y={(y0 + y1) / 2:.0f}-text_h/2[b{n + 1}]")
                 else: g.append(f"[{last}]drawbox=x={x0:.0f}:y={y0 + (y1 - y0) * .25:.0f}:w={max(2, x1 - x0):.0f}:h={max(2, (y1 - y0) * .5):.0f}:color=0x{col}@0.8:t=fill[b{n + 1}]")
             else:
-                j = len(inp) // (2 if False else 1); w, h = max(2, i["in_w"] * v["s"] * k), max(2, i["in_h"] * v["s"] * k); j = sum(1 for q in inp if q == "-i"); inp += ([] if i["i"]["photo"] else ["-ss", f"{max(0, min(i['from'] + (t - i['a']) * i['speed'], i['i']['dur'] - .1)):.3f}"]) + ["-i", str(i["p"])]
+                w, h = max(2, i["in_w"] * v["s"] * k), max(2, i["in_h"] * v["s"] * k); j = sum(1 for q in inp if q == "-i"); inp += ([] if i["i"]["photo"] else ["-ss", f"{max(0, min(i['from'] + (t - i['a']) * i['speed'], i['i']['dur'] - .1)):.3f}"]) + ["-i", str(i["p"])]
                 a = f"rotate={-0 + math.radians(v['r']):.4f}:c=none:ow=rotw({math.radians(v['r']):.4f}):oh=roth({math.radians(v['r']):.4f})," if abs(v["r"]) > .05 else ""
                 g.append(f"[{j}:v]scale={w:.0f}:{h:.0f},format=rgba,{'unpremultiply=inplace=1,format=rgba,' if i['c'].get('premultiplied') else ''}{a}colorchannelmixer=aa={max(0, min(1, v['a'])):.3f},setpts=0[c{n}];[{last}][c{n}]overlay=x={(v['x'] + 1) * W / 2:.1f}-w/2:y={(1 - v['y']) * H / 2:.1f}-h/2:eof_action=repeat[b{n + 1}]")
             n += 1; last = f"b{n}"
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(g), "-map", f"[{last}]", "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True); [f.unlink() for f in self.P.glob(".t*.txt")]
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(g), "-map", f"[{last}]", "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace"); [f.unlink() for f in self.P.glob(".t*.txt")]
         if r.returncode: D.die("preview failed: " + r.stderr[-600:])
+def esc(p):
+    """A file path inside an ffmpeg filter: C:\\Users and quotes need care"""
+    return "'" + Path(p).as_posix().replace("'", "'\\\\\\''").replace(":", "\\:") + "'"
 _ht = None
 def HAS_TEXT():
     global _ht

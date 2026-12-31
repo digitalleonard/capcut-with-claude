@@ -70,7 +70,7 @@ def graphics(a):
             if p.returncode: bad.append(o[-1500:])
         for q in jobs:
             if q["clear"] and Path(q["out"]).exists() and not bad:   # CapCut reads see-through footage as premultiplied; without this, soft glows turn into hard blobs
-                o = Path(q["out"]); raw = o.with_suffix(".raw.mov"); o.rename(raw); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", "format=yuva444p10le,premultiply=inplace=1", "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-an", str(o)], check=True); raw.unlink()
+                o = Path(q["out"]); raw = o.with_suffix(".raw.mov"); o.replace(raw); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", "format=yuva444p10le,premultiply=inplace=1", "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-an", str(o)], check=True); raw.unlink()
             if Path(q["out"]).exists() and not bad: have[Path(q["out"]).name] = q["key"]
         write_json(O / "done.json", have); [j.unlink() for j in O.glob("jobs*.json")]
         if bad: D.die("rendering failed:\n" + bad[0])

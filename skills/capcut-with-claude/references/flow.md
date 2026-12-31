@@ -9,6 +9,8 @@ People have several browsers, and the wrong one often opens. So:
 
 Tell them which window it is and ask them to sign in there themselves. Wait for them. Never type an email, a password or a code. If Google refuses the sign-in or shows a check, stop and let them deal with it. They can make the pictures in their own browser and give you the files.
 
+The first visit shows Google's welcome and privacy notice. Leave the marketing and research boxes unticked, and let the person read the notice and accept it themselves.
+
 ## Work in it
 `CAP flow look` prints the page as a numbered list and saves a picture of it. Look at the picture. Then:
 

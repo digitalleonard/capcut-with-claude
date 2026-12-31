@@ -30,7 +30,7 @@ Times are seconds. Positions are percent of the frame, `50, 50` is the centre. F
 | `move` | `push pull pan-left pan-right pan-up pan-down float sway tilt none`; `amount` 0.5 is gentle, 2 is strong |
 | `keys` | your own keyframes: `[{"at": 1.2, "x": 30, "scale": 1.4, "glide": 0.6}, {"cue": "but then", "x": 70}]`. `at` counts from the start of the clip |
 | `punch` | quick zoom on a word: `["never", {"cue": "free", "z": 1.25, "for": 2}]` |
-| `transition` | into this clip, main layer only: `cut dissolve slide-left slide-right slide-up slide-down whip zoom black`, or `native:<name>` for a CapCut transition this computer already has; `transitionTime` |
+| `transition` | into this clip, main layer only: `cut dissolve slide-left slide-right slide-up slide-down whip zoom black`, or `native:<name>` for a CapCut transition this computer already has (`CAP transitions` lists them); `transitionTime` |
 | `volume` | 0 to 1. Video on layer 1 and up is silent unless you set it |
 
 All of these become ordinary CapCut keyframes, so they can be moved or removed in CapCut.

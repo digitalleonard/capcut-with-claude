@@ -13,14 +13,17 @@ def us(s, fps=30): return round(round(s * fps) * 1e6 / fps)          # seconds -
 def root():
     p = os.environ.get("CAPCUT_PROJECTS")
     if p: return Path(p)
-    if WIN: return Path(os.environ.get("LOCALAPPDATA", "")) / "CapCut/User Data/Projects/com.lveditor.draft"
-    return Path.home() / "Movies/CapCut/User Data/Projects/com.lveditor.draft"
+    U = Path(os.environ.get("LOCALAPPDATA", "")) / "CapCut/User Data" if WIN else Path.home() / "Movies/CapCut/User Data"
+    try: q = re.search(r"^currentCustomDraftPath=(.+)$", (U / "Config/globalSetting").read_text(encoding="utf-8", errors="replace"), re.M)
+    except OSError: q = None
+    if q and Path(q[1].strip().strip('"')).is_dir(): return Path(q[1].strip().strip('"'))      # the person moved their projects in CapCut's settings
+    return U / "Projects/com.lveditor.draft"
 def running():
     if os.environ.get("CAPCUT_PROJECTS"): return False                # a test folder, not the real app
-    if WIN: return "CapCut.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout
+    if WIN: return "CapCut.exe" in subprocess.run(["tasklist"], capture_output=True, text=True, errors="replace").stdout
     return subprocess.run(["pgrep", "-x", "CapCut"], capture_output=True).returncode == 0
 def must_be_closed():
-    if running(): die("CapCut is open. It would overwrite this edit when it closes. Save and quit CapCut (Cmd+Q), then run this again.")
+    if running(): die("CapCut is open. It would overwrite this edit when it closes. Save and quit CapCut" + ("" if WIN else " (Cmd+Q)") + ", then run this again.")
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def save(p, d):
     p = Path(p); t = p.with_name(p.name + ".new"); t.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); t.replace(p)

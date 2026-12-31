@@ -6,7 +6,7 @@ const HOME = path.join(process.env.CAPCUT_CLAUDE_HOME || path.join(os.homedir(),
 const FLOW = /^https:\/\/(flow\.google\.com|labs\.google)\//;
 const die = (m) => {console.error('ERROR: ' + m); process.exit(1);}, nap = (ms) => new Promise((r) => setTimeout(r, ms));
 if (typeof WebSocket === 'undefined') die('Node 22 or newer is needed for this');
-const CHROME = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
+const CHROME = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'), 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
 const tabs = async () => {try {return (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).filter((t) => t.type === 'page' && !t.url.startsWith('devtools'));} catch {return null;}};
 async function page() {
   const T = await tabs(); if (!T) die('the Flow window is not open. Run: flow open'); const t = T.find((x) => FLOW.test(x.url)) || T[0] || die('no page open'); const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => {ws.onopen = r; ws.onerror = j;}); let id = 0; const wait = {};

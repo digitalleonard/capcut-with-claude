@@ -11,7 +11,7 @@ CapCut makes the final video. There is no command for it, so somebody has to pre
 6. Run `CAP collect "<project name>"`. It waits up to 50 seconds; run it again for a long video.
 
 ## The Export window stays open
-On the Mac this was built on, CapCut wrote the whole video in seconds and then the Export window just stayed there, with the file still in a hidden folder. Cancel did nothing. The cause is unknown. `collect` finds that file, checks its length against the project, and copies it to the normal export folder. Then the person can close CapCut; the project itself is already saved.
+On the Mac this was built on, CapCut wrote the whole video in seconds and then the Export window just stayed there, with the file still in a hidden folder. Cancel did nothing. The cause is unknown. `collect` finds that file, checks its length against the project, and copies it to the normal export folder. Then the person can close CapCut; the project itself is already saved. If CapCut won't quit while that window is open, they can use Force Quit.
 
 Exporting the same project twice: pass `--after <seconds since 1970>` with the time you pressed Export, so an older video isn't picked up.
 

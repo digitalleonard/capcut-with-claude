@@ -145,8 +145,14 @@ def collect(a):
             seen[x] = n
         if time.time() > end: D.die(f"no finished export of '{f.name}' in {d} yet" + (". It is still being written, run this again" if seen else ". Press Export in CapCut first, or give --folder if you export somewhere else"))
         time.sleep(2)
+def transitions(a):
+    """Names for "transition": "native:<name>" """
+    L = B.library(); print("\n".join(f"native:{t['name']}  {t['duration'] / 1e6:.1f}s" for t in L.values()) or "None yet. Use a transition once in any CapCut project, save it, and it will be listed here.")
 def open_(a):
-    if D.WIN: D.die("open CapCut from the Start menu")
+    if D.WIN:
+        x = Path(os.environ.get("LOCALAPPDATA", "")) / "CapCut/Apps/CapCut.exe"
+        if not x.exists(): D.die("open CapCut from the Start menu")
+        os.startfile(x); print("CapCut is opening. The project is first in the list."); return
     subprocess.run(["open", "-a", "CapCut"], check=True); print("CapCut is opening. The project is first in the list.")
 
 if __name__ == "__main__":
@@ -160,6 +166,7 @@ if __name__ == "__main__":
     q = s.add_parser("build", help="write the CapCut project"); q.add_argument("dir"); q.add_argument("--again", action="store_true"); q.add_argument("--new", action="store_true"); q.add_argument("--force", action="store_true"); q.set_defaults(fn=write)
     q = s.add_parser("restore", help="go back to the last backup"); q.add_argument("project"); q.add_argument("--first", action="store_true"); q.set_defaults(fn=restore)
     q = s.add_parser("collect", help="after Export is pressed: wait for the finished video and check it"); q.add_argument("project"); q.add_argument("--folder"); q.add_argument("--wait", type=float, default=50); q.add_argument("--after", type=float, default=0, help="ignore files older than this time (seconds since 1970)"); q.set_defaults(fn=collect)
+    s.add_parser("transitions", help="CapCut's own transitions that can be used here").set_defaults(fn=transitions)
     s.add_parser("open", help="open CapCut").set_defaults(fn=open_)
     import studio; studio.add(s)
     if len(sys.argv) > 1 and sys.argv[1] in studio.RAW: studio.motion(*sys.argv[1:]); sys.exit()
