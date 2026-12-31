@@ -30,6 +30,7 @@ test("check", c("check", W).returncode == 0); c("preview", W, "--at", "0.8,2.1,5
 test("build", c("build", W).returncode == 0); P = moved / "Self test"; load = lambda f=P: json.loads((f / MAIN).read_text(encoding="utf-8"))
 d = load() if (P / MAIN).exists() else {"tracks": [], "materials": {"videos": [], "audios": []}}; segs = [x for t in d["tracks"] for x in t["segments"]]; media = [m["path"] for m in d["materials"]["videos"] + d["materials"]["audios"] if m.get("path")]
 test("every file in the project exists", bool(media) and all(Path(m).exists() for m in media)); test("clips have keyframes", sum(bool(x["common_keyframes"]) for x in segs) >= 5)
+size = next(json.loads(m["content"])["styles"][0]["size"] for m in load()["materials"]["texts"] if "news" in m["content"]); test("title size fits a portrait frame", abs(size - 90 / (8.92 * 1080 / 1920)) < .02)
 test("the project is in CapCut's list", json.loads((moved / "root_meta_info.json").read_text(encoding="utf-8"))["all_draft_store"][:1] != [] and "Self test" in c("projects").stdout)
 plan["text"][0]["text"] = "Changed"; save(plan); test("update", c("build", W, "--again").returncode == 0 and "Changed" in json.dumps(load())); test("restore", c("restore", "Self test").returncode == 0 and "Changed" not in json.dumps(load()))
 V = T / "two"; test("sound out of a project", c("pull", "Self test", V).returncode == 0 and (V / "public/voice.wav").exists()); n = sum(len(t["segments"]) for t in load()["tracks"])

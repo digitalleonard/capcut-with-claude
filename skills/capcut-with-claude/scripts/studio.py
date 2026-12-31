@@ -35,6 +35,7 @@ def blank(a):
     write_json(P / "edit.json", {"name": a.name or P.name, "format": a.format, "clips": [], "text": [], "audio": []}); print(P / "edit.json")
 def voice(a):
     out = Path(a.out).expanduser().resolve(); out.parent.mkdir(parents=True, exist_ok=True); motion("voice", a.script, out, "--voice", a.voice, "--speed", a.speed)
+    raw = out.with_name(out.stem + ".raw.wav"); out.replace(raw); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "48000", str(out)], check=True); raw.unlink()   # the free voice is quiet by itself
 def listen(a): motion("listen", a.dir, "--lang", a.lang, *(["--names", a.names] if a.names else []))
 def tighten(a):
     """Cut pauses and "um"s. In CapCut each piece stays its own clip, so any cut can be dragged open again."""

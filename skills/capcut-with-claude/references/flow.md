@@ -37,6 +37,7 @@ Numbers change after every step, so use the latest list. Flow's page changes oft
 - Shape and number of pictures: settings icon in the chat panel, then Image defaults. It starts at 16:9 with 2 pictures.
 - A picture takes about 30 seconds. Open it, press download and pick 2K. That takes 15 to 30 seconds more. 4K asks for a paid plan, so leave it.
 - In the desktop app's browser pane, Flow can say "downloaded" while the app is still holding the file. Look for the file in the person's download folder. If it isn't there, ask them to save it from the pane. Don't copy it out of the app's own folders.
+- Give titles a `stroke` when they sit on a picture. Plain letters got lost against the hills in this run.
 - "Waves of heat" came back as fire. Say what you don't want too: "no fire, no flames, no smoke".
 
 ## Prompts that match each other

@@ -6,7 +6,7 @@ import draft as D
 
 SKILL = Path(__file__).resolve().parent.parent
 FONTS = {"bold": SKILL / "fonts/Inter-ExtraBold.otf", "black": SKILL / "fonts/Inter-Black.otf"}
-PHOTO = {".png", ".jpg", ".jpeg", ".webp", ".heic", ".bmp"}; FONT_K = 8.92   # pixels (on a 1080 frame) in one step of CapCut's font size, measured from an export
+PHOTO = {".png", ".jpg", ".jpeg", ".webp", ".heic", ".bmp"}; FONT_K = 8.92 / 1920   # one step of CapCut's font size, as a share of the frame's width; measured from exports
 INS = {"none", "fade", "pop", "zoom", "rise", "drop", "left", "right", "spin", "swing", "whip-left", "whip-right"}
 MOVES = {"none", "push", "pull", "pan-left", "pan-right", "pan-up", "pan-down", "float", "sway", "tilt"}
 CUTS = {"cut", "dissolve", "slide-left", "slide-right", "slide-up", "slide-down", "whip", "zoom", "black"}
@@ -230,7 +230,7 @@ class Edit:
         wide = max(len(l) for l in T.split("\n")) * px * .6 * u
         if wide > self.W * .96 and not caption: self.warn.append(f"{tag}: a line is about {wide / self.W:.0%} of the frame width; break it with a new line or make it smaller")
         A, Z = D.us(a, self.fps), D.us(z, self.fps); st = c.get("stroke"); st = (st, .08) if isinstance(st, str) else st; bx = c.get("box"); bx = (bx, 1.0) if isinstance(bx, str) else bx
-        m = D.text_material(T, round(px / FONT_K, 2), self.stage(Path(f)), c.get("color", "#FFFFFF"), parts, st, bx, c.get("align", "center"), c.get("shadow", False), caption); self.M["texts"].append(m)
+        m = D.text_material(T, round(px * u / (FONT_K * self.W), 2), self.stage(Path(f)), c.get("color", "#FFFFFF"), parts, st, bx, c.get("align", "center"), c.get("shadow", False), caption); self.M["texts"].append(m)
         first, keys = self.pose(c, {"s": 1, "r": c.get("rotate", 0), "a": 1}, (Z - A) / 1e6, tag); q, _ = self.lane("text", layer, A, Z)
         q.append(D.segment(m["id"], D.helpers(self.M, "text"), A, Z - A, x=first["x"], y=first["y"], s=first["s"], r=first["r"], a=first["a"], keys=keys, kind="text"))
         self.items.append({"tag": tag, "a": a, "z": z, "layer": layer, "text": T, "px": px * u, "first": first, "keys": keys, "c": c, "caption": caption})
@@ -294,7 +294,7 @@ class Edit:
                 if c.get("kind") == "voice" and self.path(c["src"]).exists(): E.append(c.get("at", 0) + self.probe(self.path(c["src"]))["dur"])
             total = max(E)
         self.pictures(total); self.titles(total); self.captions(); self.sound(total); self.check(total)
-        return total
+        return max([total, *(i["z"] for i in self.items)])
     def tracks(self):
         base = max([s["render_index"] for t in self.d["tracks"] if t["type"] != "audio" for s in t["segments"]] or [-1]) + 1 if self.into else 0; n = len(self.d["tracks"]); out = []
         for i, ((kind, layer, k), q) in enumerate(sorted(((k, q) for k, q in self.lanes.items() if q), key=lambda x: ({"video": 0, "text": 1, "audio": 2}[x[0][0]], x[0][1] if isinstance(x[0][1], tuple) else (x[0][1], 0), x[0][2]))):
